@@ -1,0 +1,1688 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <title>Курсор-GPS</title>
+
+    <link rel="Shortcut Icon" href="../image/favicon.ico">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans&family=Roboto:wght@300&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href=" https://unpkg.com/leaflet@1.6.0/dist/leaflet.css "
+        integrity="sha512-xwE/Az9zrjBIphAcBb3F6JVqxf46+CDLwfLMHloNu6KEQCAWi6HcDUbeOfBIptF7tcCzusKFjFw2yuvEpDL9wQ=="
+        crossorigin="" />
+
+    <link rel="stylesheet" type="text/css" href="/css/style.css" />
+    <link rel="stylesheet" type="text/css" href="/js/modules/skladModules/styles/skladTyresStyles.css" />
+    <link rel="stylesheet" type="text/css" href="/js/modules/usersModules/styles/styleUsersModal.css" />
+    <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.7/index.global.min.js'></script>
+
+    <script src=" https://unpkg.com/leaflet@1.6.0/dist/leaflet.js "
+        integrity="sha512-gZwIG9x3wUXg2hdXF6+rVkLF/0Vi9U8D2Ntg4Ga5I5BZpVkVxlJWbSQtXPSiUTtC0TjtGOmxa1AJPuV0CPthew=="
+        crossorigin=""></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" type="text/css" href="/css/calendar.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+
+</head>
+
+<body>
+    <div class="loaders">
+        <div class="loaders-globe"></div>
+        <div class="loaders-progress"></div>
+    </div>
+    <div class="popup-background"></div>
+
+    <div class="set_form">
+        <div class="set_form_name">
+            <div class="set_form_header">Добавить контакты</div>
+            <div class="close_settings_form"><i class="fas fa fa-times w30"></i></div>
+        </div>
+        <div class="set_form_body">
+            <input class="form_input_set email_set" placeholder="Добавьте email">
+            <input class="form_input_set phone_set" placeholder="Добавьте телефон  7XXXXXXXXX">
+        </div>
+        <div class="set_form_button"><i class="saveIcon fas fa-sd-card"></i> Сохранить</div>
+    </div>
+    <div class="confirm">
+        <div class="header_confirm">Настройки<i class="fas fa fa-times"></i></div>
+        <div class="body_confirm">Настройки сохранены</div>
+    </div>
+    <div class="sensors">
+        <div class="headerconfig">
+            <div class="textconfig">Конфигуратор параметров</div><i class="fas fa fa-times w30 closeIconConfig"></i>
+        </div>
+        <div class="wrapsens">
+            <div class="wrapper_button">
+                <button class="btnsens"><i class="fas fa-life-ring ic"></i> Давление</button>
+                <button class="btnsens"><i class="fas fa-temperature-high ic"></i> Температура</button>
+                <button class="btnsens"><i class="fas fa-table ic"></i> Параметры</button>
+            </div>
+            <div class="title_sens">Параметры:</div>
+            <ul class="obo">
+            </ul>
+        </div>
+    </div>
+
+
+    <!-- Блок Preloader 
+    <div class=" preloader">
+        <div class="sk-chase">
+            <div class="sk-chase-dot"></div>
+            <div class="sk-chase-dot"></div>
+            <div class="sk-chase-dot"></div>
+            <div class="sk-chase-dot"></div>
+            <div class="sk-chase-dot"></div>
+            <div class="sk-chase-dot"></div>
+        </div>
+    </div>-->
+
+
+    <header class="header">
+        <div class="headerLogoMenu">
+            <div class="logotip add_navi">
+                <img class="logo"
+                    src="https://static.tildacdn.com/tild3330-6536-4662-a364-386639656261/Asset_1log3_1.svg">
+            </div>
+            <div class="menu">
+                <a class="monitoring dash add_navi" rel="dash" href="#"><i class="w20 fas fa-chart-pie"></i>Дашборд</a>
+                <a class="monitoring  stat_start add_navi" rel="statistika" href="#"><i
+                        class="w20 fas fa-desktop"></i>Мониторинг</a>
+                <a class="monitoring karta add_navi" rel="karta" href="#"><i
+                        class="w20 fas fa-map-marked-alt"></i>Карта</a>
+                <a class="monitoring reports add_navi" rel="reports" href="#"><i class="w20 fas fa-print"></i>Отчеты</a>
+                <a class="monitoring servis add_navi" rel="servis" href="#"><i class="w20 fas fa-wrench"></i>Сервис</a>
+                <a class=" monitoring sklad add_navi" rel="sklad" href="#"><i class="w20 fas fa-industry"></i>Склад</a>
+            </div>
+        </div>
+        <div class="main_menu">
+            <div class="menu_burger"></div>
+            <div class="menu_burger"></div>
+            <div class="menu_burger"></div>
+        </div>
+
+        <div class="headerAdmin">
+            <i class="fas fa-users-cog global_settings"></i>
+            <div class="logs">
+                <div class="num"></div>
+            </div>
+        <div class="container_flash">
+        
+            <p class="log role" data-att="<%=uniqIDCreater%>" rel="<%=role%>">
+               <!-- <% if (role==='Курсор' ) { %>
+                    <i class="settings fas fa-user-cog"></i>
+                    <% } else { %>
+                        <i class="settings fas fa-user"></i>
+                        <% } %>-->
+            </p>
+            <p class="log us">
+                <!--<%=user%>-->
+            </p>
+            <div class="page-header text-center">
+                <a href="/logout" class="logout"><i class="logoutIcon fas fa-sign-in-alt" rel="Выход"></i></a>
+            </div>
+        
+        </div>
+        </div>
+    </header>
+    <div class="comeback">
+        <div class="iconStrela"></div>
+        <p class="titleName"></p>
+    </div>
+    <div class='wrapper_set'></div>
+    <div class="setting_container"></div>
+    <div class="wrapperFull">
+        <div class="wrapper_right_dash">
+            <div class="boards">
+                <div class="dashPressure">
+                    <div class="dash_card">
+                        <h2 class="dash_title">
+                            Соотношение отклонений по давлению
+                        </h2>
+                    </div>
+                    <div class="configChange">
+                        <form class="check_box">
+                            <p class="p"><input class="input" type="checkbox" rel="" value="Все" id="Все" checked>Все
+                            </p>
+                        </form>
+                    </div>
+                </div>
+                <div class="dashProtector">
+                    <div class="dash_card prot">
+                        <h2 class="dash_title">
+                            Состояние/износ
+                        </h2>
+                    </div>
+                    <div class="configChange">
+                        <form class="check_box">
+                            <p class="p"><input class="inputProt" type="checkbox" rel="" value="Все" id="ВсеProt"
+                                    checked>Все
+                            </p>
+                        </form>
+                    </div>
+                </div>
+                <div class="dashStatus">
+                    <div class="dash_card stat">
+                        <h2 class="dash_title">
+                            Статус
+                        </h2>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+        <section class="sections">
+            <div class="popupsections-background"></div>
+            <div class="leftFrame">
+                <div class="wrapList">
+                    <div class="list_att">
+                        <div class="list_item_list list_item1"><i class="fas fa-plus-circle  create_object"></i><i
+                                class="fa fa-check globalcheck"></i><i class="fas fa-cubes  mores"></i><i
+                                class="fas fa-cube ones toggle_list"></i><span class="discription_list">Список
+                                объектов</span>
+                        </div>
+                        <!-- <i class=" fas fa-plus-circle create_object"></i>-->
+                        <div class="viewIcon title_list_global list_item_list newColumn iconOpacity" rel="statusnew"><i
+                                class="dzin fas fa-satellite-dish"></i>
+                            <div class="tipe"><i class="mleft tOff fas fa-toggle-off"></i><i
+                                    class="mleft tOn fas fa-toggle-on"></i></div>
+                        </div>
+                        <div class="viewIcon title_list_global list_item_list newColumn iconOpacity" rel="ingine"><i
+                                class="dzin fas fa-key"></i>
+                            <div class="tipe"><i class="mleft tOff fas fa-toggle-off"></i><i
+                                    class="mleft tOn fas fa-toggle-on"></i></div>
+                        </div>
+                        <div class="viewIcon title_list_global list_item_list newColumn conditionSort" rel="condition">
+                            <i class="dzin fas fa-compress-arrows-alt"></i>
+                            <div class="tipe"><i class="mleft tOff fas fa-toggle-off"></i><i
+                                    class="mleft tOn fas fa-toggle-on"></i></div>
+                            <i class="iconsort fas fa-power-off"></i>
+                            <div class="sortCondition">
+                                <i class="fas fa-arrow-alt-circle-right grays 01g" rel="01g"></i>
+                                <i class="fas fa-pause-circle grays 02g" rel="02g"></i>
+                                <i class="fas fa-parking grays 03g" rel="03g"></i>
+                            </div>
+                        </div>
+                        <div class="viewIcon title_list_global list_item_list  list_item2" rel="pressure tagach"><i
+                                class="doch dzin fas fa-truck-pickup"></i>
+                            <div class="tipe doch"><i class="mleft tOff fas fa-toggle-off"></i><i
+                                    class="mleft tOn fas fa-toggle-on"></i></div>
+                        </div>
+                        <div class="viewIcon title_list_global list_item_list  list_item3" rel="pressure pricep"><i
+                                class="doch dzin fas fa-trailer"></i>
+                            <div class="tipe doch"><i class="mleft tOff fas fa-toggle-off"></i><i
+                                    class="mleft tOn fas fa-toggle-on"></i></div>
+                        </div>
+
+
+                        <div class="viewIcon title_list_global list_item_list newColumn" rel="oil"><i
+                                class="dzin fas fa-gas-pump"></i>
+                            <div class="tipe"><i class="mleft tOff fas fa-toggle-off"></i><i
+                                    class="mleft tOn fas fa-toggle-on"></i></div>
+                        </div>
+                        <div class="viewIcon title_list_global list_item_list newColumn" rel="pwr"><i
+                                class="dzin fas fa-car-battery"></i>
+                            <div class="tipe"><i class="mleft tOff fas fa-toggle-off"></i><i
+                                    class="mleft tOn fas fa-toggle-on"></i></div>
+                        </div>
+                        <div class="viewIcon title_list_global list_item_list newColumn" rel="sats"><i
+                                class="dzin fas fa-satellite"></i>
+                            <div class="tipe"><i class="mleft tOff fas fa-toggle-off"></i><i
+                                    class="mleft tOn fas fa-toggle-on"></i></div>
+                        </div>
+                        <div class="viewIcon title_list_global list_item_list newColumn textType sortType" rel="type">
+                            <i class="dzin fas fa-truck-moving"></i>
+                            <div class="tipe"><i class="mleft tOff fas fa-toggle-off"></i><i
+                                    class="mleft tOn fas fa-toggle-on"></i></div>
+                            <i class="iconsortType fas fa-power-off"></i>
+                            <ul class="sortConditionType">
+                                <li class="item_type"><i class="fas fa-check graysType"></i>
+                                    <p class="text_type">Фура</p>
+                                </li>
+                                <li class="item_type"><i class="fas fa-check graysType"></i>
+                                    <p class="text_type">Самосвал</p>
+                                </li>
+                                <li class="item_type"><i class="fas fa-check graysType"></i>
+                                    <p class="text_type">Самосвал-Полуприцеп</p>
+                                </li>
+                                <li class="item_type"><i class="fas fa-check graysType"></i>
+                                    <p class="text_type">Фургон</p>
+                                </li>
+                                <li class="item_type"><i class="fas fa-check graysType"></i>
+                                    <p class="text_type">Тягач</p>
+                                </li>
+                                <li class="item_type"><i class="fas fa-check graysType"></i>
+                                    <p class="text_type">Кран</p>
+                                </li>
+                                <li class="item_type"><i class="fas fa-check graysType"></i>
+                                    <p class="text_type">Цистерна</p>
+                                </li>
+                            </ul>
+
+                        </div>
+                        <div class="viewIcon title_list_global list_item_list newColumn textType" rel="meliage"><i
+                                class="dzin fab fa-flickr"></i>
+                            <div class="tipe"><i class="mleft tOff fas fa-toggle-off"></i><i
+                                    class="mleft tOn fas fa-toggle-on"></i></div>
+                        </div>
+                        <div class="viewIcon title_list_global list_item_list newColumn list_item2" rel="lasttime">
+                            <i class="dzin fas fa-history"></i>
+                            <div class="tipe"><i class="mleft tOff fas fa-toggle-off"></i><i
+                                    class="mleft tOn fas fa-toggle-on"></i></div>
+                        </div>
+
+                    </div>
+                    <div class="search_list">
+                        <i class="loop_find fas fa-search"></i>
+                        <input class="search_input" placeholder="Поиск">
+                    </div>
+                    <div class="low_list">
+                    </div>
+
+                </div>
+            </div>
+        </section>
+        <div class="rigthFrame secondFlash">
+            <div class="strR">&#10095</div>
+            <div class="strL">&#10094</div>
+        </div>
+        <div class="start">
+            <div class="internal_wrapper">
+                <div class="statistika">
+                    <div class="title_statistika">Статистика</div>
+                    <div class="content_statistika">
+                        <div class="table_dannie">
+                            <div class="title_interval">
+                                <div class="tacs name_interval">Параметры</div>
+                                <div class="tac today">Сегодня</div>
+                                <div class="tac select_dannie">
+                                    <div class="zagolovok">
+                                        <div class="titleChangeSort">Вчера</div><i
+                                            class="fas fa-angle-down toggle_list_select"></i>
+                                    </div>
+                                    <ul class="select_summary one">
+                                        <li class="item_type"><i class="fas fa-power-off radio_choice"></i>
+                                            <p class="text_type">Вчера</p>
+                                        </li>
+                                        <li class="item_type"><i class="fas fa-power-off radio_choice"></i>
+                                            <p class="text_type">Неделя</p>
+                                        </li>
+                                        <li class="item_type"><i class="fas fa-power-off radio_choice"></i>
+                                            <p class="text_type">Месяц</p>
+                                        </li>
+                                        <li class="item_type"><i class="fas fa-power-off radio_choice"></i>
+                                            <p class="text_type">Календарь</p>
+                                        </li>
+                                    </ul>
+                                    <div class="calendar">
+                                        <input type="text" id="dateranges2" placeholder="Выберите диапазон дат">
+                                        <div class="btn_speedStart">
+                                            <button class="btm_formStart">Очистить</button>
+                                            <button class="btm_formStart control">Выполнить</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="tac select_dannie">
+                                    <div class="zagolovok">
+                                        <div class="titleChangeSort">Неделя</div><i
+                                            class="fas fa-angle-down toggle_list_select"></i>
+                                    </div>
+                                    <ul class="select_summary two">
+                                        <li class="item_type"><i class="fas fa-power-off radio_choice"></i>
+                                            <p class="text_type">Вчера</p>
+                                        </li>
+                                        <li class="item_type"><i class="fas fa-power-off radio_choice"></i>
+                                            <p class="text_type">Неделя</p>
+                                        </li>
+                                        <li class="item_type"><i class="fas fa-power-off radio_choice"></i>
+                                            <p class="text_type">Месяц</p>
+                                        </li>
+                                        <li class="item_type"><i class="fas fa-power-off radio_choice"></i>
+                                            <p class="text_type">Календарь</p>
+                                        </li>
+                                    </ul>
+                                    <div class="calendar">
+                                        <input type="text" id="dateranges3" placeholder="Выберите диапазон дат">
+                                        <div class="btn_speedStart">
+                                            <button class="btm_formStart">Очистить</button>
+                                            <button class="btm_formStart control">Выполнить</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <ul class="table_pokazateli" rel="Самосвал">
+                                <li class="li_table">
+                                    <div class="tacs name_list"><i class="fas fa-car iconm30"></i> Общее количество
+                                        ТС<span class="description_stat">общее количество объектов</span></div>
+                                    <div class="tac today_value">-</div>
+                                    <div class="tac interval_value">-</div>
+                                    <div class="tac interval_value2">-</div>
+                                </li>
+                                <li class="li_table">
+                                    <div class="tacs name_list pointer_chart" rel="jobTS" data-attribute="Общее
+                                        количество ТС в работе"><i class="fas fa-taxi iconm30"></i>Общее
+                                        количество ТС в работе<span class="description_stat">ТС с
+                                            пройденным расстоянием
+                                            более 5км. за выбранный период</span></div>
+                                    <div class="tac today_value">-</div>
+                                    <div class="tac interval_value">-</div>
+                                    <div class="tac interval_value2">-</div>
+                                </li>
+                                <li class="li_table">
+                                    <div class="tacs name_list pointer_chart" rel="probeg" data-attribute="Общий
+                                        пробег, км"><i class="fas fa-running iconm30 clickToggle"></i> Общий
+                                        пробег, км.<span class="description_stat">пройденное расстояние ТС за
+                                            выбранный период</span></div>
+                                    <div class="tac today_value">-</div>
+                                    <div class="tac interval_value">-</div>
+                                    <div class="tac interval_value2">-</div>
+                                </li>
+                                <li class="li_table">
+                                    <div class="tacs name_list pointer_chart" rel="rashod"
+                                        data-attribute="Топливо расход, л"><i
+                                            class="fas fa-calculator iconm30"></i>Топливо
+                                        расход, л.<span class="description_stat">расход топлива ТС за
+                                            выбранный
+                                            период</span></div>
+                                    <div class="tac today_value">-</div>
+                                    <div class="tac interval_value">-</div>
+                                    <div class="tac interval_value2">-</div>
+                                </li>
+                                <li class="li_table">
+                                    <div class="tacs name_list pointer_chart" rel="zapravka"
+                                        data-attribute="Топливо заправлено, л"><i class="fas fa-gas-pump iconm30"></i>
+                                        Топливо заправлено, л.<span class="description_stat">заправлено топлива
+                                            ТС за выбранный
+                                            период</span></div>
+                                    <div class="tac today_value">-</div>
+                                    <div class="tac interval_value">-</div>
+                                    <div class="tac interval_value2">-</div>
+                                </li>
+                                <li class="li_table">
+                                    <div class="tacs name_list pointer_chart" rel="dumpTrack"
+                                        data-attribute=" Количество разгрузок"><i
+                                            class="fas fa-truck-loading iconm30"></i>
+                                        Количество разгрузок<span class="description_stat">количество разгрузок за
+                                            выбранный период</span></div>
+                                    <div class="tac today_value">-</div>
+                                    <div class="tac interval_value">-</div>
+                                    <div class="tac interval_value2">-</div>
+                                </li>
+                                <li class="li_table">
+                                    <div class="tacs name_list pointer_chart" rel="moto" data-attribute="Время
+                                        работы (ч:м)"><i class="fas fa-clock iconm30"></i>Время
+                                        работы (ч:м)<span class="description_stat">общее время ТС с
+                                            включенным зажиганием</span></div>
+                                    <div class="tac today_value">-</div>
+                                    <div class="tac interval_value">-</div>
+                                    <div class="tac interval_value2">-</div>
+                                </li>
+                                <li class="li_table">
+                                    <div class="tacs name_list pointer_chart" rel="prostoy" data-attribute="Время
+                                        простоя на холостом ходу (ч:м)"><i class="fas fa-mug-hot iconm30"></i>
+                                        Время
+                                        простоя на холостом ходу (ч:м)<span class="description_stat">общее время ТС с
+                                            включенным зажиганием без движения более 10-ти минут</span>
+                                    </div>
+                                    <div class="tac today_value">-</div>
+                                    <div class="tac interval_value">-</div>
+                                    <div class="tac interval_value2">-</div>
+                                </li>
+                                <li class="li_table">
+                                    <div class="tacs name_list pointer_chart" rel="timeJob" data-attribute="Время
+                                        полезной работы (ч:м)"><i class=" fas fa-coffee iconm30"></i>Время
+                                        полезной работы (ч:м)<span class="description_stat">разница между общим временем
+                                            работы и общим временем работы на холостом ходу</span></div>
+                                    <div class="tac today_value">-</div>
+                                    <div class="tac interval_value">-</div>
+                                    <div class="tac interval_value2">-</div>
+                                </li>
+                                <li class="li_table">
+                                    <div class="tacs name_list pointer_chart" rel="medium" data-attribute="Средний расход топлива на 100км,
+                                        л."><i class="fas fa-chart-line iconm30"></i>Средний расход топлива на 100км,
+                                        л.<span class="description_stat">соотношение расхода топлива и пройденного
+                                            расстояния ТС</span></div>
+                                    <div class="tac today_value">-</div>
+                                    <div class="tac interval_value">-</div>
+                                    <div class="tac interval_value2">-</div>
+                                </li>
+                                <li class="li_table">
+                                    <div class="tacs name_list pointer_chart" data-attribute="Расход
+                                        на холостом ходу, л."><i class="fas fa-fill-drip iconm30"></i>Расход
+                                        на холостом ходу, л.<span class="description_stat">расход топлива ТС с
+                                            включенным зажиганием без движения более 10-ти минут</span></div>
+                                    <div class="tac today_value">-</div>
+                                    <div class="tac interval_value">-</div>
+                                    <div class="tac interval_value2">-</div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="lower_charts">
+                    <div class="title_lower_charts">Общий
+                        пробег, км</div>
+                    <div class="content_lower_charts"></div>
+                </div>
+            </div>
+
+        </div>
+        <section class="allsec globalDash"></section>
+        <section class="allsec globalMaps">
+            <div class="wraaper">
+                <div class="settingsMap">
+                    <div class="titleSettingsMap"><i class="fas fa-cogs"></i></div>
+                    <div class="containerSettingsMap">
+                        <div class="checkTypeMarkers"><i class="fas fa-check checkMarkers"></i><span>Тип</span></div>
+                        <div class="checkTypeMarkers"><i class="fas fa-check checkMarkers"></i>Подпись</div>
+
+                    </div>
+                </div>
+                <div class="tableInfoCar">
+                    <div class="containerInfoMap">
+                        <div class="itemInfoGlobal allCar" rel="Всего объектов"></div>
+                        <div class="itemInfo activeObjectMap" rel="Маркер на карте"></div>
+                        <div class="itemInfo onlineCar" rel="Нет связи с ТС"></div>
+                        <div class="itemInfo moveCar cond" rel="Движется"></div>
+                        <div class="itemInfo pauseCar cond" rel="Остановка"></div>
+                        <div class="itemInfo stopCar cond" rel="Стоянка"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="allsec globalReports">
+            <div class="wraaper reports_module">
+                <div class="up_block">
+                    <div class="up_title">Отчеты</div>
+                    <div class="up_content">
+                        <div class="wrapper_shablon">
+                            <div class="title_result_reports">Шаблоны</div>
+                            <div class="wrapper_preferens">
+                                <div class="up_shablons">
+                                    <div class="shablons">
+                                        <div class="select_list">
+                                            <div class="titleChange_list">
+                                                <div class="titleChange_list_name" rel="Выбор отчета">Выбор отчета
+                                                </div><i class="fas fa-angle-down toggle_reports"></i>
+                                            </div>
+                                            <ul class="header_select">
+
+                                            </ul>
+                                        </div>
+                                    </div>
+                                    <div class="object">
+                                        <div class="select_list">
+                                            <div class="titleChange_list">
+                                                <div class="titleChange_list_name" rel="Выберите объект в
+                                                    списке">Выберите объект в
+                                                    списке
+                                                </div>
+                                            </div>
+                                            <ul class="header_select">
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="down_calendar">
+                                    <div class="calendarReports">
+                                        <div class="interval_reports">
+                                            <div class="select_list">
+                                                <div class="titleChange_list">
+                                                    <div class="titleChange_list_name" rel="Выбор интервала">Выбор
+                                                        интервала
+                                                    </div><i class="fas fa-angle-down toggle_reports"></i>
+                                                </div>
+                                                <ul class="header_select body_interval">
+                                                    <li class="item_type"><i class="fa fa-check radio_choice"></i>
+                                                        <p class="text_type">Сегодня</p>
+                                                    </li>
+                                                    <li class="item_type"><i class="fa fa-check radio_choice"></i>
+                                                        <p class="text_type">Вчера</p>
+                                                    </li>
+                                                    <li class="item_type"><i class="fa fa-check radio_choice"></i>
+                                                        <p class="text_type">Неделя</p>
+                                                    </li>
+                                                    <li class="item_type"><i class="fa fa-check radio_choice"></i>
+                                                        <p class="text_type">Месяц</p>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                        <input class="input_data" type="text" id="dateranges5"
+                                            placeholder="Выберите диапазон дат">
+                                        <div class="btn_speedStart_reports">
+                                            <button class="clear_report btm_formStart">Очистить</button>
+                                            <button class="complite btm_formStart control">Выполнить</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="inform"></div>
+                            </div>
+                        </div>
+                        <div class="wrapper_result">
+                            <div class="title_result_reports">Заголовки отчетов</div>
+                            <ul class="list_reports">
+                                <div class="loaders_report">
+                                    <div class="loaders-globe-report"></div>
+                                </div>
+
+                            </ul>
+                        </div>
+                        <div class="wrapper_reports_map">
+                            <div class="title_result_reports">Карта</div>
+                            <div class="reports_maps"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="down_block">
+
+                    <div class="down_title" rel="Детализация">Детализация</div>
+                    <div class="down_content">
+                        <div class="wrapper_reports"></div>
+                    </div>
+                    <div class="wrapper_file">
+                        <div class="file">
+                            <div class="titleChange_list">
+                                <div class="titleChange_list_name title_file" rel="'Экспорт'">Экспорт
+
+                                </div><i class="fas fa-angle-down toggle_reports toggle_file"></i>
+                            </div>
+                            <ul class="list_file">
+                                <li class="item_type_file" rel="8" data-attribute="xlsx"><i
+                                        class="fas fa-file-excel type_file"></i>
+                                    <p class="text_type text_file">XLSX</p>
+                                </li>
+                                <li class="item_type_file" rel="2" data-attribute="pdf"><i
+                                        class="fas fa-file-pdf type_file"></i>
+                                    <p class="text_type text_file">PDF</p>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+        <main class="main">
+            <div class="update_time">
+            </div>
+            <div class="centerBlock">
+                <div class="headerMain">
+
+                    <div class="headerTitle">
+                        <div class="modals plug">Мониторинг объекта</div>
+                    </div>
+                    <div class="headerTitle state">
+                        <div class="modals plug state_tyres">Состояние шин</div>
+                    </div>
+
+                    <div class="headerTitle">
+                        <div class="plug grafik_button">Графики</div>
+                    </div>
+
+                </div>
+                <div class="wrapper_right">
+                    <div class="left_icons">
+                        <div class="icon_card speed_card" id="speed-card" rel="Текущая скорость">
+                            <p class="card_value speed_value"></p>
+                        </div>
+                        <div class="icon_card ign_card" id="ign-card" rel="Зажигание">
+                            <p class="card_value ign_value"></p>
+                        </div>
+                        <div class="icon_card tsi_card" id="tsi-card" rel="Двигатель">
+                            <p class="card_value tsi_value"></p>
+                        </div>
+                        <div class="icon_card ohl_card" id="ohl-card" rel="Температура в системе охлаждения двигателя">
+                            <p class="card_value ohl_value"></p>
+                        </div>
+                        <div class="icon_card odom_card" id="odom-card" rel="Одометр">
+                            <p class="card_value odom_value"></p> <!--00000858 rv-->
+                        </div>
+                        <div class="icon_card to_card" id="to-card" rel="Осталось до ТО">
+                            <p class="card_value to_value"></p>
+                        </div>
+                    </div>
+                    <div class="config">
+                        <div class="wrapper_containt">
+                            <div class="infosCenter"></div>
+                            <div class="header_car">
+                                <div class="title_status">Статус: <div class="status_obj"></div>
+                                </div>
+                                <h2 class="title_two"></h2>
+                                <div class="wrap_alarm">
+                                    <div class="mainAlarm"></div>
+                                    <div class="alarmStorage">
+                                        <p class="spanTitle alarmHeader">Уведомления отклонений по давлению</p>
+                                        <div class="tbody">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="side">
+                                <div class="itemSide">L</div>
+                                <div class="checkAlt">
+                                    <input type="checkbox" name="checkbox_name" value="checkbox_value" id="check_Title">
+                                    <label for="check_Title">Конфигуратор</label>
+                                </div>
+                                <div class="itemSide">R</div>
+                            </div>
+                            <select class="select_type">
+                                <option class="option_type" disabled selected value="0">Тип ТС</option>
+                                <option class="option_type" value="1">Фура</option>
+                                <option class="option_type" value="2">Самосвал</option>
+                                <option class="option_type" value="2">Самосвал-Полуприцеп</option>
+                                <option class="option_type" value="4">Фургон</option>
+                                <option class="option_type" value="5">Тягач</option>
+                                <option class="option_type" value="6">Кран</option>
+                                <option class="option_type" value="7">Цистерна</option>
+                            </select>
+                            <div class="altConfig">
+                                <div class="disketa">
+                                    <div class="disk"></div>
+                                    <div class="buttOnConfig">
+                                        <div class="galSave"></div>
+                                        <div class="otmSave"></div>
+                                    </div>
+                                </div>
+                                <div class="korzina">
+                                    <div class="korz"></div>
+                                    <div class="buttOnConfig">
+                                        <div class="galClear"></div>
+                                        <div class="otmClear"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="tarir">
+                                <div class="foto">
+                                    <div class="bochka"></div>
+                                </div>
+                            </div>
+                            <div class="modalCenterOs">
+                                <div class="modalTitle">
+                                    <div class="titlePropOs">
+                                        <span class="modalNameOs">Ось : </span>
+                                        <span class="modalNumberOs"></span>
+                                    </div>
+                                    <div class="titlestroke">
+                                        <div class="spanStroke">Bar</div>
+                                        <div class="spanStroke">%</div>
+                                    </div>
+                                </div>
+                                <ul class="modalList">
+                                    <li class="modalItem">
+                                        <p class="modalText" id="norma">Норма, БАР</p>
+                                        <div class="inputs">
+                                            <input class="modalInput normal" maxlength="3" step="0.1" type="text"
+                                                placeholder="">
+                                            <div class="modalInputProcent">100</div>
+                                        </div>
+                                    </li>
+                                    <li class="modalItem">
+                                        <p class="modalText" id="dnmin">Давление в норме min</p>
+                                        <div class="inputs">
+                                            <div class="modalInputProcent divfinal"></div>
+                                            <input class="modalInput inpfinal" type="text" placeholder="95">
+                                        </div>
+                                    </li>
+                                    <li class="modalItem">
+                                        <p class="modalText" id="dnmax">Давление в норме max</p>
+                                        <div class="inputs">
+                                            <div class="modalInputProcent divfinal"></div>
+                                            <input class="modalInput inpfinal" type="text" placeholder="105">
+                                        </div>
+                                    </li>
+                                    <li class="modalItem">
+                                        <p class="modalText" id="dnn">Давление ниже нормы</p>
+                                        <div class="inputs">
+                                            <div class="modalInputProcent divfinal"></div>
+                                            <input class="modalInput inpfinal" type="text" placeholder="94.9">
+                                        </div>
+                                    </li>
+                                    <li class="modalItem">
+                                        <p class="modalText" id="dvn">Давление выше нормы</p>
+                                        <div class="inputs">
+                                            <div class="modalInputProcent divfinal"></div>
+                                            <input class="modalInput inpfinal" type="text" placeholder="105.1">
+                                        </div>
+                                    </li>
+                                    <li class="modalItem">
+                                        <p class="modalText" id="knd">Критически низкое давление</p>
+                                        <div class="inputs">
+                                            <div class="modalInputProcent divfinal"></div>
+                                            <input class="modalInput inpfinal" type="text" placeholder="79.9">
+                                        </div>
+                                    </li>
+                                    <li class="modalItem">
+                                        <p class="modalText" id="kvd">Критически высокое давление</p>
+                                        <div class="inputs">
+                                            <div class="modalInputProcent divfinal"></div>
+                                            <input class="modalInput inpfinal" type="text" placeholder="120.1">
+                                        </div>
+                                    </li>
+                                </ul>
+                                <div class="lowBTN">
+                                    <div class="divModalBTN"> <button class="btnModal">Сохранить</button>
+                                    </div>
+                                    <div class="divModalClearBTN"><button class="btnModalClear">Сброс
+                                            настроек</button>
+                                    </div>
+                                    <span class="mess">Введите параметр давления!</span>
+                                </div>
+                                <span class="modalClear">&#10006</span>
+                            </div>
+                            <div class="contKran">
+                                <div class="kran">
+                                    <canvas id="krans" width="180" height="180"></canvas>
+                                </div>
+                                <div class="objCar">
+                                    <div class="argRed"></div>
+                                    <div class="argGreen"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="rigth_icons">
+                        <div class="icon_card akb_card" id="akb-card" rel="Бортовое напряжение">
+                            <p class="card_value akb_value1"></p>
+                        </div>
+                        <div class="icon_card oborot_card" id="oborot-card" rel="Обороты двигателя">
+                            <p class="card_value oborot_value"></p>
+                        </div>
+                        <div class="icon_card oil_card" id="oil-card" rel="Топливо в баке">
+                            <p class="card_value oil_value1"></p>
+                        </div>
+                        <div class="icon_card toil_card" id="toil-card" rel="Температура топлива в баке">
+                            <p class="card_value toil_value"></p>
+                        </div>
+                        <div class="icon_card moto_card" id="moto-card" rel="Счетчик моточасов">
+                            <p class="card_value moto_value"></p>
+                        </div>
+                        <div class="icon_card toMoto_card" id="toMoto-card" rel="Осталось до ТО">
+                            <p class="card_value toMoto_value"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="rigthFrame secondFlash">
+                <div class="strR">&#10095</div>
+                <div class="strL">&#10094</div>
+            </div>
+            <div class="techInfo">
+                <div class="techTitle">Основные показатели колеса</div>
+                <div class="tth">
+                </div>
+            </div>
+            <div class="tableTarir">
+                <h2 class="techTitle">Тарировочная таблица
+                </h2>
+                <span class="authClearTarir">&#10006</span>
+                <div class="name_car"></div>
+                <div class="selescCraeteList">
+                    <div class="title_name">Кол-во:</div>
+                    <input class="createList" maxlength="2" placeholder="0">
+                    <div class="plu"></div>
+                    <div class="mi"></div>
+                </div>
+                <div class="tablePokasateli">
+                </div>
+                <div class="btnLow">
+
+                    <div class="buttOnTarirDisk"></div>
+                    <div class="buttOnTarir">
+                        <div class="buttOnTarirTitle">Сохранить данные?</div>
+                        <div class="gal"></div>
+                        <div class="otm"></div>
+                    </div>
+                </div>
+
+            </div>
+            <div class="wrapper_left">
+                <div class="wrapper_up">
+                    <div class="settings_track"><i class="fas fa-road  togTrack" rel="Построить трек"></i>
+                        <div class="calendar_track">
+                            <input type="text" id="dateranges2222" placeholder="Выберите диапазон дат">
+                            <div class="btn_speedStart">
+                                <button class="btm_formStart">Очистить</button>
+                                <button class="btm_formStart control">Выполнить</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="windowStatistic">
+                    <div class="navigatorStatic">
+                        <div class="navstat jobTSDetalisation activStatic" id="nav1">Время работы ТС детально</div>
+                        <div class="navstat jobTS" id="nav2">Время работы ТС</div>
+                        <div class="navstat oilTS" id="nav3">Топливо</div>
+                        <div class="navstat meliageTS" id="nav4">Пробег</div>
+                    </div>
+                </div>
+                <div class="stata_container">
+                    <i class="icon_stata fas fa-calendar-week" rel="calen_stata"></i>
+                    <i class="icon_check fas fa-exchange-alt"></i>
+                    <span class="span_date"></span>
+                    <div class="calendar_graf_stata">
+                        <input type="text" id="daterangesStata" placeholder="Выберите диапазон дат">
+                        <div class="btn_speedStart">
+                            <button class="btm_formStart">Очистить</button>
+                            <button class="btm_formStart control">Выполнить</button>
+                        </div>
+                    </div>
+                    <div class="title_stata">Статистика по давлению</div>
+                    <div class="body_stata">
+                        <table class="table_stata">
+                            <tr class="rows_stata">
+                                <th class="cell_stata cel">Колесо</th>
+                                <th class="cell_stata cel">Ожидание</th>
+                                <th class="cell_stata cel">Низкое</th>
+                                <th class="cell_stata cel">Ниже нормы</th>
+                                <th class="cell_stata cel">Норма</th>
+                                <th class="cell_stata cel">Выше нормы</th>
+                                <th class="cell_stata cel">Высокое</th>
+                                <th class="cell_stata cel">Всего</th>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="grafics">
+                <div class="nav_graf">
+                    <div class="menu_graf" rel="pressure">Давление</div>
+                    <div class="menu_graf" rel="oil">Топливо</div>
+                </div>
+                <div class="icon_graf" rel="calen_graf"></div>
+                <div class="calendar_graf">
+                    <input type="text" id="dateranges222" placeholder="Выберите диапазон дат">
+                    <div class="btn_speedStart">
+                        <button class="btm_formStart">Очистить</button>
+                        <button class="btm_formStart control">Выполнить</button>
+                    </div>
+                </div>
+                <div class="noGraf">Нет данных</div>
+                <div class="loader"></div>
+                <div class="loaders_charts">
+                    <div class="loaders-globe-charts"></div>
+                </div>
+            </div>
+
+    </div>
+    <section class="allsec globalServis">
+        <div class="wrapper_servis">
+            <div class="list_servis">
+                <div class="header_servis">
+                    <h4 class="title_servis long">Модель</h4>
+                    <h4 class="title_servis long">VIN</h4>
+                    <h4 class="title_servis long">Компания Владелец</h4>
+                    <h4 class="title_servis long">Контактное лицо</h4>
+                    <h4 class="title_servis long">Гос. номер</h4>
+                    <h4 class="title_servis">Наработка моточасы</h4>
+                    <h4 class="title_servis">Моточасы до ТО</h4>
+                    <h4 class="title_servis">ТО №</h4>
+                    <h4 class="title_servis">Дата последнего ТО</h4>
+                    <h4 class="title_servis">Дата предполагаемого ТО</h4>
+                    <h4 class="title_servis">Осталось дней до ТО</h4>
+                </div>
+                <div class="body_servis">
+
+                </div>
+            </div>
+            <div class="pen_servis">
+                <div class="strR">&#10095</div>
+                <div class="strL">&#10094</div>
+            </div>
+            <div class="map_servis" id="mapServis"></div>
+        </div>
+
+        <div class="container_servis_shablon">
+            <div class="header_shablon_to">
+                <p class="info_inner">Настройка ТО</p>
+                <div class="close_settings_inner_to"><i class="fas fa fa-times"></i></div>
+            </div>
+            <div class="body_shablon_to">
+                <table class="tableTo">
+                    <tr class="header_shablon_servis_to">
+                        <th class="cel_headers">Название</th>
+                        <th class="cel_headers" rel="1">TO-0</th>
+                        <th class="cel_headers" rel="2">TO-1</th>
+                        <th class="cel_headers" rel="3">TO-2</th>
+                        <th class="cel_headers" rel="4">TO-3</th>
+                        <th class="cel_headers" rel="5">TO-4</th>
+                        <th class="cel_headers" rel="6">TO-5</th>
+                        <th class="cel_headers" rel="7">TO-6</th>
+                        <th class="cel_headers" rel="8">TO-7</th>
+                        <th class="cel_headers" rel="9">TO-8</th>
+                        <th class="cel_headers" rel="10">TO-9</th>
+                        <th class="cel_headers" rel="11">TO-10</th>
+                        <th class="cel_headers" rel="12">TO-11</th>
+                        <th class="cel_headers" rel="13">TO-12</th>
+                        <th class="cel_headers" rel="14">TO-13</th>
+                        <th class="cel_headers" rel="15">TO-14</th>
+                        <th class="cel_headers" rel="16">TO-15</th>
+                        <th class="cel_headers" rel="17">TO-16</th>
+                        <th class="cel_headers" rel="18">TO-17</th>
+                        <th class="cel_headers" rel="19">TO-18</th>
+                        <th class="cel_headers" rel="20">TO-19</th>
+                        <th class="cel_headers" rel="21">TO-20</th>
+                        <th class="cel_headers" rel="22">TO-21</th>
+                        <th class="cel_headers" rel="23">TO-22</th>
+                        <th class="cel_headers" rel="24">TO-23</th>
+                        <th class="cel_headers" rel="25">TO-24</th>
+                        <th class="cel_headers" rel="26">TO-25</th>
+                    </tr>
+                    <tr class="header_shablon_servis_to sub_headers">
+                        <th class="cel_headers_sub" colspan="27">Настройка пороговых значений</th>
+                    </tr>
+                    <tr class="header_shablon_servis_to sub_headers mat_to" rel="mat">
+                        <th class="cel_headers_sub" colspan="27">Материалы</th>
+                    </tr>
+                    <tr class="header_shablon_servis_to sub_headers  job_to" rel="job">
+                        <th class="cel_headers_sub" colspan="27">Работы</th>
+                    </tr>
+                </table>
+
+            </div>
+            <div class="footer_shablon_to">
+                <div class="validation_message_to"></div>
+                <div class="button_modal">
+                    <div class="modal_window"></div>
+                    <div class="btn_modal shablons_model_marka">Шаблоны</div>
+                    <div class="btn_modal cancel">Отмена</div>
+                    <div class="btn_modal ok_modal">Сохранить</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="global_inner">
+            <div class="header_inner">
+                <p class="info_inner">Карточка объекта</p>
+                <div class="close_settings_inner"><i class="fas fa fa-times"></i></div>
+            </div>
+            <div class="inner_container">
+                <div class="left_inner">
+                    <div class="oblako_inner">
+                        <span class="title_inner">Марка:</span>
+                        <span class="value_inner">'-'</span>
+                    </div>
+                    <div class="oblako_inner">
+                        <span class="title_inner">Модель:</span>
+                        <span class="value_inner">'-'</span>
+                    </div>
+                    <div class="oblako_inner">
+                        <span class="title_inner">Vin №:</span>
+                        <span class="value_inner">'-'</span>
+                    </div>
+                    <div class="oblako_inner">
+                        <span class="title_inner">Наработка (м.ч):</span>
+                        <span class="value_inner">'-'</span>
+                    </div>
+                    <div class="oblako_inner">
+                        <span class="title_inner">Пробег (км):</span>
+                        <span class="value_inner">'-'</span>
+                    </div>
+                    <div class="oblako_inner">
+                        <span class="title_inner">Статус:</span>
+                        <span class="value_inner" rel="status">'-'</span>
+                    </div>
+                    <div class="oblako_inner">
+                        <span class="title_inner">Терминал:</span>
+                        <span class="value_inner">'-'</span>
+                    </div>
+                    <div class="oblako_inner">
+                        <span class="title_inner">ДУТ:</span>
+                        <span class="value_inner">'-'</span>
+                    </div>
+                    <div class="oblako_inner">
+                        <span class="title_inner">Время последнего сообщения:</span>
+                        <span class="value_inner">'-'</span>
+                    </div>
+                </div>
+                <div class="center_inner">
+                    <div class="navi_inner">
+                        <div class="wrap_btn_inner">
+                            <div class="btn_inner info_object activ_inner">Информация по объекту</div>
+                        </div>
+                        <div class="wrap_btn_inner">
+                            <div class="btn_inner info_to">Информация по ТО</div>
+                        </div>
+                        <div class="wrap_btn_inner">
+                            <div class="btn_inner info_svodka">Сводка по работе объекта</div>
+                        </div>
+                        <div class="wrap_btn_inner">
+                            <div class="btn_inner info_saglushka">Заглушка</div>
+                        </div>
+                    </div>
+                    <div class="body_inner activ_body_inner">
+                        <div class="oblako_center_inner diler_info">
+                            <span class="title_center_inner">Продавец/Дилер:</span>
+                            <span class="value_center_inner">'-'</span>
+                            <span class="title_center_inner">Контактное лицо:</span>
+                            <span class="value_center_inner">'-'</span>
+                            <span class="value_center_inner">'-'</span>
+                        </div>
+                        <div class="oblako_center_inner oblako_calendar_inner">
+                            <div class="icon_inner" rel="calen_inner"></div>
+                            <div class="calendar_inner">
+                                <input type="text" id="dateranges500" placeholder="Выберите диапазон дат">
+                                <div class="btn_speedStart">
+                                    <button class="btm_formStart">Очистить</button>
+                                    <button class="btm_formStart control">Выполнить</button>
+                                </div>
+                            </div>
+                            <span class="title_center_inner">Дата продажи:</span>
+                            <span class="value_center_inner">'-'</span>
+                        </div>
+                        <div class="oblako_center_inner">
+                            <span class="title_center_inner">Гарантийный период:</span>
+                            <span class="value_center_inner">'-'</span>
+                        </div>
+                        <div class="oblako_center_inner">
+                            <span class="title_center_inner">Клиент/Покупатель:</span>
+                            <span class="value_center_inner">'-'</span>
+                            <span class="title_center_inner">Контактное лицо:</span>
+                            <span class="value_center_inner">'-'</span>
+                            <span class="value_center_inner">'-'</span>
+                        </div>
+
+                    </div>
+                    <div class="body_inner to_inner">
+                        <div class=" to_title">
+                            <i class="fas fa-angle-double-left left_to_str"></i>
+                            <span class="title_to_inner type_to_shablons">Тип ТО:</span>
+                            <span class=" value_to_inner type_to">'-'</span>
+                            <i class="fas fa-angle-double-right right_to_str"></i>
+                        </div>
+                        <div class=" to_title">
+                            <span class="title_to_inner moto_do_to">Моточасы до ТО:</span>
+                            <span class="value_to_inner">'-'</span>
+                        </div>
+                        <div class=" to_title">
+                            <span class="title_to_inner data_last_to">Дата последнего ТО:</span>
+                            <span class="value_to_inner">'-'</span>
+                        </div>
+                        <div class="list_job">
+                            <div class="title_job">Лист ТО</div>
+                            <div class="body_job">
+                                <table class="tableToUniq">
+                                    <tr class="header_shablon_servis_to sub_headers mat_to" rel="mat">
+                                        <th class="cel_headers_sub" colspan="2">Материалы</th>
+                                    </tr>
+                                    <tr class="header_shablon_servis_to sub_headers  job_to" rel="job">
+                                        <th class="cel_headers_sub" colspan="2">Работы</th>
+                                    </tr>
+                                </table>
+
+                            </div>
+                        </div>
+                    </div>
+                    <div class="body_inner svodka_inner">
+                        <div class="header_inner_svodka">Информация по работе объекта</div>
+                        <div class="midlle_inner_sbodka">
+                            <div class="wrap_inner_graf inner_yestoday"></div>
+                            <div class="wrap_inner_graf inner_week"></div>
+                            <div class="wrap_inner_graf inner_month"></div>
+                        </div>
+                        <div class="footer_inner_svodka">
+                            <div class="legenda_inner dvig">Движение/Работа</div>
+                            <div class="legenda_inner stop">Работа на холостом ходу</div>
+                        </div>
+                    </div>
+
+                    <div class="body_inner zaglushka_inner">ЗАГЛУШКА</div>
+                </div>
+                <div class="right_inner">
+                    <div class="wrap_inner">
+                        <span class="nomer_inner">'-'</span>
+                        <div class="picture_inner"></div>
+                    </div>
+                    <div class="map_inner"></div>
+                    <div class="koordinatos">
+                        <span class="title_inner_geo">Местоположение</span>
+                        <span class="mestopolo">'-'</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="allsec globalSklad">
+        <div class="spisok_list_object">
+            <div class="up_name_header">Список объектов</div>
+            <div class="body_sklad list_body"></div>
+        </div>
+        <div class="tyres_room">
+            <div class="navi_sklad">
+                <div class="up_name navi_job_tyres">Установлены</div>
+                <div class="up_name  navi_sklad_tyres activ_button_sklad">Склад</div>
+                <div class="search_list_meta find_tyres">
+                    <i class="loop_find_meta fas fa-search loops"></i>
+                    <input class="search_input_meta find_wheel_rows" placeholder="Поиск">
+                </div>
+
+                <i class="fas fa-compact-disc icon_add_tyres add_model_tyres"></i>
+                <i class="fas fa-dot-circle icon_add_tyres add_tyres"></i>
+                <i class="fas fa-sort add_tyres_sort"></i>
+
+            </div>
+            <div class="job_tyres container_sklad">
+                <div class="body_sklad"></div>
+            </div>
+            <div class="sklad_tyres container_sklad" rel="sklad">
+                <div class="body_sklad" rel="sklad"></div>
+                <div class="text_disklaymer"></div>
+            </div>
+        </div>
+        <div class="job_field">
+            <div class="up_name_last_container">Аналитика</div>
+            <div class="body_last_container">
+                <div class="analitika"></div>
+                <div class="global_container">
+                    <div class="center_shema">
+                        <div class="discription_car"></div>
+                        <div class="container_shema">Модель</div>
+                        <div class="discription_axis"></div>
+                    </div>
+                </div>
+                <div class="tyres_model_card"></div>
+                <div class="tyres_model_list">
+                    <div class="add_card_tyres"></div>
+                    <div class="list_model_tyres_spisok">
+                        <div class="header_card_tyres">
+                            Список моделей шин<div class="search_list_meta find_wheel">
+                                <i class="loop_find_meta fas fa-search loops"></i>
+                                <input class="search_input_meta find_wheel_rows" placeholder="Поиск">
+                            </div>
+                        </div>
+                        <div class="list_item_tyres_model"></div>
+                    </div>
+                </div>
+                <div class="card_tyres_window">
+                    <div class="add_card_tyres"></div>
+                    <div class="model_body_analitika">
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <div class="settings_users">
+        <div class="header_title_settings">
+            <p class="info_settings">Настройки</p>
+            <div class="close_settings"><i class="fas fa fa-times"></i></div>
+        </div>
+        <div class="container_settings">
+            <div class="nav_settings">
+                <ul class="list_settings">
+                    <li class="item_settings set_one" rel="set_one"><i class="w30 fas fa-user-cog"></i> Настройка
+                        прав
+                        доступа</li>
+                    <li class="item_settings set_two" rel="set_two"><i class="w30  fas fa-list-ul"></i> Отображение
+                        списка
+                    </li>
+                    <li class="item_settings set_four" rel="set_four"><i class="w30  fas fa-mobile-alt"></i>
+                        Контакты
+                    </li>
+                    <li class="item_settings set_three" rel="set_three"><i class="w30  fas fa-bell"></i> Уведомления
+                    </li>
+                </ul>
+            </div>
+            <div class="content_setting">
+                <div class="content_set account">
+                    <div class="accountControl">
+                        <h3 class="titleAccount">Настройка прав доступа</h3>
+                        <div class="low_modal">
+                            <div class="singUpForm">
+                                <h4 class="titleForm">Форма регистрации</h4>
+                                <div class="sigup">
+                                   <!-- <%-include('signup') %>-->
+                                </div>
+                            </div>
+                            <div class="listAccount">
+                                <h4 class="titleForm">Список пользователей</h4>
+                                <div class="listAccountReal">
+                                    <li class="usersTitle"><span class="loginTitle">Логин</span><span
+                                            class="roleTitle">Права
+                                        </span> </li>
+                                </div>
+                            </div>
+                            <span class="authClear">&#10006</span>
+                        </div>
+                        <p class="message"></p>
+                        <div class="clearConfirm">
+                            <p class="messagee">Удалить пользователя?</p>
+                            <div class="da">Удалить</div>
+                            <div class="net">Отмена</div>
+                        </div>
+                    </div>
+                    <div class="profilUser">
+                        <h3 class="titleAccount">Профиль пользователя</h3>
+                        <div class="centerWrapper">
+                            <div class="loginUser">
+                                <div class="titleLogin">Логин</div>
+                                <div class="nameUser"></div>
+                            </div>
+                            <div class="roleUser">
+                                <div class="titleRole">Права доступа</div>
+                                <div class="userRole"></div>
+                            </div>
+                            <div class="objectUser">
+                                <div class="titleObject">Объекты</div>
+                                <form class="check_boxs">
+                                    <p class="listTitless"><input class="checkIn" type="checkbox" rel="" value="all"
+                                            id="all" checked>Все
+                                    </p>
+                                </form>
+
+                            </div>
+                        </div>
+                        <p class="messagech"></p>
+                        <div class="btnClick">
+                            <div class="okey">OK</div>
+                            <div class="close">Закрыть</div>
+                        </div>
+                        <div class="clearConfirmCheckModal">
+                            <div class="messageeCheck">Сохранить изменения?</div>
+                            <div class="dad">Да</div>
+                            <div class="nent">Отмена</div>
+                        </div>
+
+                    </div>
+
+                </div>
+                <div class="content_set listView">
+                    <h3 class="titleAccount">Настройка отображения списка</h3>
+                    <div class="content_list_settings">
+                        <ul class="listBar">
+                            <li class="uniqBar">
+                                <input type="checkbox" id="statusnew" checked>
+                                <i class="fas fa-satellite-dish f"></i><label class="label_item"
+                                    for="checkbox3">Статус</label><span class="description">состояние
+                                    offline/online</span>
+                            </li>
+                            <li class="uniqBar">
+                                <input type="checkbox" id="ingine" checked>
+                                <i class="fas fa-key f"></i> <label class="label_item"
+                                    for="checkbox5">Зажигание</label><span class="description">включено/выключено
+                                    зажигание</span>
+                            </li>
+                            <li class="uniqBar">
+                                <input type="checkbox" id="condition" checked>
+                                <i class="fas fa-compress-arrows-alt f"></i> <label class="label_item" for="checkbox2">
+                                    Состояние</label><span class="description">описание статуса объекта (движется,
+                                    парковка, ТС не на связи)</span>
+                            </li>
+                            <li class="uniqBar">
+                                <input type="checkbox" id="pressure" checked>
+                                <i class="fas fa-life-ring f"></i> <label class="label_item" for="checkbox1">
+                                    Давление
+                                </label><span class="description">давление в колесах</span>
+                            </li>
+
+
+                            <li class="uniqBar">
+                                <input type="checkbox" id="oil" checked>
+                                <i class="fas fa-gas-pump f"></i> <label class="label_item"
+                                    for="checkbox4">Топливо</label><span class="description">остаток топлива в
+                                    баке</span>
+                            </li>
+                            <li class="uniqBar">
+                                <input type="checkbox" id="pwr" checked>
+                                <i class="fas fa-car-battery f"></i> <label class="label_item"
+                                    for="checkbox8">Питание</label><span class="description">бортовое питание</span>
+                            </li>
+                            <li class="uniqBar">
+                                <input type="checkbox" id="sats" checked>
+                                <i class="fas fa-satellite f"></i> <label class="label_item" for="checkbox6">
+                                    Спутники</label><span class="description">количество спутников</span>
+                            </li>
+                            <li class="uniqBar">
+                                <input type="checkbox" id="type" checked>
+                                <i class="fas fa-truck-moving f"></i> <label class="label_item"
+                                    for="checkbox9">Тип</label><span class="description">принадлежность ТС к
+                                    выбранному
+                                    типу</span>
+                            </li>
+                            <li class="uniqBar">
+                                <input type="checkbox" id="meliage" checked>
+                                <i class="fab fa-flickr f uniqF"></i> <label class="label_item"
+                                    for="checkbox7">Пробег</label><span class="description">пробег ТС</span>
+                            </li>
+
+                            <li class="uniqBar">
+                                <input type="checkbox" id="lasttime" checked>
+                                <i class="dzin fas fa-history f"></i> <label class="label_item"
+                                    for="checkbox10">Актуальность данных</label><span class="description">время
+                                    последнего обновления</span>
+                            </li>
+
+
+                        </ul>
+                    </div>
+
+                    <div class="buttonSaveSettings"> <i class="saveIcon fas fa-sd-card"></i> Сохранить настройки
+                    </div>
+                </div>
+                <div class="content_set contactSet">
+                    <h3 class="titleAccount">Настройка оповещений</h3>
+                    <div class="content_list_settings">
+                        <div class="contact_set_add">
+                            <div class="header_contact">
+                                <li class="usersTitleSet">
+                                    <div class="emailTitle">Email</div>
+                                    <div class="phoneTitle">Телефон</div>
+                                    <div class="addContact">Добавить контакт <i class="fas fa-plus conF"></i>
+                                    </div>
+                                </li>
+                            </div>
+                            <div class="body_set">
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+                <div class="content_set notification">
+                    <h3 class="titleAccount">Настройка уведомлений</h3>
+                    <div class="content_list_settings">
+                        <table class="tableAlarmSet">
+                            <thead>
+                                <tr>
+                                    <th class="upSet">События</th>
+                                    <th class="upSet even" rel="email">Email</th>
+                                    <th class="upSet even" rel="alert">Alert</th>
+                                    <th class="upSet even" rel="what">Whatsapp</th>
+                                    <th class="upSet even" rel="teleg">Telegram</th>
+                                    <th class="upSet even" rel="sms">СМС</th>
+                                </tr>
+                            </thead>
+                            <tbody class="tbodySet">
+                                <tr class="lineSet">
+                                    <td class="downSet nameSet"><i class="fas fa-parking alarmF"></i>Простой</td>
+                                    <td class="downSet celEven" rel="email"><input type="checkbox"></td>
+                                    <td class="downSet celEven" rel="alert"><input type="checkbox"></td>
+                                    <td class="downSet celEven" rel="what"><input type="checkbox"></td>
+                                    <td class="downSet celEven" rel="teleg"><input type="checkbox"></td>
+                                    <td class="downSet celEven" rel="sms"><input type="checkbox"></td>
+                                </tr>
+                                <tr class="lineSet">
+                                    <td class="downSet nameSet"><i class="fas fa-gas-pump alarmF"></i>Заправка</td>
+                                    <td class="downSet celEven" rel="email"><input type="checkbox"></td>
+                                    <td class="downSet celEven" rel="alert"><input type="checkbox"></td>
+                                    <td class="downSet celEven" rel="what"><input type="checkbox"></td>
+                                    <td class="downSet celEven" rel="teleg"><input type="checkbox"></td>
+                                    <td class="downSet celEven" rel="sms"><input type="checkbox"></td>
+                                </tr>
+                                <tr class="lineSet">
+                                    <td class="downSet nameSet"><i class="fas fa-fill-drip alarmF"></i>Слив</td>
+                                    <td class="downSet celEven" rel="email"><input type="checkbox"></td>
+                                    <td class="downSet celEven" rel="alert"><input type="checkbox"></td>
+                                    <td class="downSet celEven" rel="what"><input type="checkbox"></td>
+                                    <td class="downSet celEven" rel="teleg"><input type="checkbox"></td>
+                                    <td class="downSet celEven" rel="sms"><input type="checkbox"></td>
+                                </tr>
+                                <tr class="lineSet">
+                                    <td class="downSet nameSet"><i class="fas fa-life-ring alarmF"></i>Давление</td>
+                                    <td class="downSet celEven" rel="email"><input type="checkbox"></td>
+                                    <td class="downSet celEven" rel="alert"><input type="checkbox"></td>
+                                    <td class="downSet celEven" rel="what"><input type="checkbox"></td>
+                                    <td class="downSet celEven" rel="teleg"><input type="checkbox"></td>
+                                    <td class="downSet celEven" rel="sms"><input type="checkbox"></td>
+                                </tr>
+                                <tr class="lineSet">
+                                    <td class="downSet nameSet"><i
+                                            class="fas fa-temperature-high alarmF"></i>Температура</td>
+                                    <td class="downSet celEven" rel="email"><input type="checkbox"></td>
+                                    <td class="downSet celEven" rel="alert"><input type="checkbox"></td>
+                                    <td class="downSet celEven" rel="what"><input type="checkbox"></td>
+                                    <td class="downSet celEven" rel="teleg"><input type="checkbox"></td>
+                                    <td class="downSet celEven" rel="sms"><input type="checkbox"></td>
+                                </tr>
+                                <tr class="lineSet">
+                                    <td class="downSet nameSet"><i class="fab fa-soundcloud alarmF"></i>Потеря связи
+                                    </td>
+                                    <td class="downSet celEven" rel="email"><input type="checkbox"></td>
+                                    <td class="downSet celEven" rel="alert"><input type="checkbox"></td>
+                                    <td class="downSet celEven" rel="what"><input type="checkbox"></td>
+                                    <td class="downSet celEven" rel="teleg"><input type="checkbox"></td>
+                                    <td class="downSet celEven" rel="sms"><input type="checkbox"></td>
+                                </tr>
+                                <tr class="lineSet">
+                                    <td class="downSet nameSet"><i class=" fas fa-wrench alarmF"></i>Техобслуживание
+                                    </td>
+                                    <td class="downSet celEven" rel="email"><input type="checkbox"></td>
+                                    <td class="downSet celEven" rel="alert"><input type="checkbox"></td>
+                                    <td class="downSet celEven" rel="what"><input type="checkbox"></td>
+                                    <td class="downSet celEven" rel="teleg"><input type="checkbox"></td>
+                                    <td class="downSet celEven" rel="sms"><input type="checkbox"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="buttonSaveSettings"> <i class="saveIcon fas fa-sd-card"></i> Сохранить настройки
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container_tarir">
+        <div class="header_tarir">
+            <p class="title_tarir">Тарировочные данные</p><i class="fas fa fa-times closes"></i>
+        </div>
+        <div class="body_tarir">
+            <div class="left_tarir_wrapper">
+                <div class="item_stor_title">
+                    <div class="chart_title">График</div>
+                </div>
+                <div class="chart_tarir"></div>
+            </div>
+            <div class="right_tarir_wrapper">
+                <div class="title_row">
+                    <div class="title_data">ДУТ</div>
+                    <div class="title_data">Литры</div>
+                </div>
+                <ul class="list_table_tarir">
+                    <li class="row_tarir_data"><input class="value_data value_dut"><input class="value_data value_oil">
+                    </li>
+                    <li class="row_tarir_data"><input class="value_data value_dut"><input class="value_data value_oil">
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer_modal">
+            <div class="validation_message"></div>
+            <div class="button_modal">
+                <div class="btn_modal add_modal">Добавить строку</div>
+                <div class="btn_modal ok_modal">Сохранить</div>
+            </div>
+        </div>
+    </div>
+    <div class="container_summ">
+        <div class="header_summ">
+            <p class="title_tarir">Сумматор</p><i class="fas fa fa-times closesSumm"></i>
+        </div>
+        <div class="body_summ">
+        </div>
+        <div class="footer_summ">
+            <div class="btn_modal ok_modals">Сохранить</div>
+        </div>
+    </div>
+
+    <div class="create_object_modal">
+        <div class="header_modal">
+            <div class="navi_object">
+                <p class="title_modales toogleModalNavi" rel="o">Объект</p>
+                <p class="title_configurator" rel="config_params">Конфигуратор параметров</p>
+                <div class="metaObject"></div>
+            </div><i class="fas fa fa-times closes"></i>
+        </div>
+        <div class="body_modal">
+            <div class="config_params">
+                <div class="listStorMeta">
+                    <div class="item_stor_title">
+                        <div class="sensor_stor_name">Название датчика</div>
+                        <div class="param_stor_name">Параметр</div>
+                        <div class="param_meta_name">Входящий параметр</div>
+                    </div>
+                    <ul class="list_meta">
+                    </ul>
+                </div>
+                <div class="listDataOldParams">
+                    <div class="title_stor_meta">Выбрать параметр<div class="search_list_meta">
+                            <i class="loop_find_meta fas fa-search"></i>
+                            <input class="search_input_meta" placeholder="Поиск">
+                        </div>
+                    </div>
+                    <ul class="list_old_data"></ul>
+                </div>
+            </div>
+            <ul class="list_modal">
+                <li class="item_modal">
+                    <p class="property_modal">Имя объекта*</p><input rel="nameObject" class="field_modal"
+                        placeholder="введите имя объекта">
+                </li>
+                <li class="item_modal">
+                    <p class="property_modal">Тип объекта</p><input rel="typeObject" class="field_modal"
+                        placeholder="введите тип объекта">
+                </li>
+                <li class="item_modal">
+                    <p class="property_modal">Тип устройства*</p><input rel="typeDevice" class="field_modal"
+                        placeholder="введите тип устройства">
+                </li>
+                <li class="item_modal">
+                    <p class="property_modal">Порт*</p><input rel="port" class="field_modal" placeholder="введите порт">
+                </li>
+                <li class="item_modal">
+                    <p class="property_modal">Адрес сервера*</p><input rel="adress" class="field_modal"
+                        placeholder="введите адрес сервера">
+                </li>
+                <li class="item_modal">
+                    <p class="property_modal">Уникальный ID устройства*</p><input rel="imei" class="field_modal"
+                        placeholder="введите ID устройства">
+                </li>
+                <li class="item_modal">
+                    <p class="property_modal">Телефонный номер</p><input rel="number" class="field_modal"
+                        placeholder="введите телефонный номер">
+                </li>
+                <li class="item_modal">
+                    <p class="property_modal">Марка</p><input rel="marka" class="field_modal"
+                        placeholder="введите марку объекта">
+                </li>
+                <li class="item_modal">
+                    <p class="property_modal">Модель</p><input rel="model" class="field_modal"
+                        placeholder="введите модель объекта">
+                </li>
+                <li class="item_modal">
+                    <p class="property_modal">VIN</p><input rel="vin" class="field_modal"
+                        placeholder="введите win-номер объекта">
+                </li>
+                <li class="item_modal">
+                    <p class="property_modal">Гос. номер</p><input rel="gosnomer" class="field_modal"
+                        placeholder="введите гос-номер объекта">
+                </li>
+                <li class="item_modal">
+                    <p class="property_modal">ДУТ</p><input rel="dut" class="field_modal"
+                        placeholder="введите тип датчика">
+                </li>
+                <li class="item_modal">
+                    <p class="property_modal">Угол наклона</p><input rel="angle" class="field_modal"
+                        placeholder="введите ип датчика">
+                </li>
+                <li class="item_modal">
+                    <p class="property_modal">ID Bitrix</p><input rel="idBitrix" class="field_modal"
+                        placeholder="введите id Bitrix">
+                </li>
+            </ul>
+            <div class="footer_modal">
+                <div class="validation_message"></div>
+                <div class="button_modal">
+                    <div class="btn_modal update_meta">Обновить</div>
+                    <div class="btn_modal cancel">Отмена</div>
+                    <div class="btn_modal ok_modal">Сохранить</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <div class="create_group_modal">
+        <div class="header_modal">
+            <p class="title_modales">Новая группа</p><i class="fas fa fa-times closes_gr"></i>
+        </div>
+        <div class="body_modal">
+            <ul class="list_modal">
+                <li class="item_modal">
+                    <p class="property_modal">Имя группы*</p><input class="field_modal" rel='t'
+                        placeholder="введите имя группы">
+                </li>
+                <li class="item_modal">
+                    <p class="property_modal">Контактное лицо</p><input class="field_modal" rel='face'
+                        placeholder="введите имя">
+                </li>
+                <li class="item_modal">
+                    <p class="property_modal">Контакт</p><input class="field_modal" rel='c'
+                        placeholder="введите контакт">
+                </li>
+            </ul>
+            <div class="middle_level">
+                <div class="container_middle_level">
+                    <div class="header_middle_level">Добавить объект</div>
+                    <div class="body_middle_level objects_list">
+
+                    </div>
+                </div>
+                <div class="element_to_controll">
+                    <i class=" fas fa-angle-double-right add"></i>
+                    <i class="fas fa-angle-double-left remove">
+                    </i>
+                </div>
+                <div class="container_middle_level">
+                    <div class="header_middle_level">Состав группы</div>
+                    <div class="body_middle_level sostav_group">
+                    </div>
+                </div>
+            </div>
+            <div class="footer_modal">
+                <div class="validation_message"></div>
+                <div class="button_modal">
+                    <div class="btn_modal cancel_gr">Отмена</div>
+                    <div class="btn_modal ok_modal_gr">ОК</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal_confirm">
+        <div class="text_confirm"></div>
+        <div class="body_confirm"></div>
+        <div class="button_controll">
+            <div class="btn_modal cancel">Отмена</div>
+            <div class="btn_modal ok_modal">ОК</div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="mobile_nav">
+            <ul class="mobile_list">
+                <li class="mobile_item mobile_spisok"><a class="mobile_link" href="#">Список</a></li>
+                <li class="mobile_item  mobile_static"><a class="mobile_link" href="#">Статистика</a></li>
+                <li class="mobile_item mobile_config"><a class="mobile_link" href="#">Конфигуратор</a></li>
+                <li class="mobile_item mobile_map"><a class="mobile_link" href="#">Карта</a></li>
+            </ul>
+        </div>
+
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://d3js.org/d3.v4.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.7.1/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
+    <script src="https://hst-api.wialon.com/wsdk/script/wialon.js"></script>
+    <script type="module" src="/js/main.js"></script>
+
+
+</body>
+
+</html>
