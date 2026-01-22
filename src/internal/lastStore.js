@@ -1,6 +1,11 @@
 const { getLatsMessages } = require('../coreApi/telemetry')
 const { getConfig } = require('../coreApi/configs')
 
+
+/*
+класс хранения данных в буффере плюс запросы к core
+
+*/
 class LastStore {
     constructor() {
         this.map = new Map();

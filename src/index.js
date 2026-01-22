@@ -1,4 +1,13 @@
 // servers/edge/server.js
+
+
+
+/*
+точка входа сервер edge
+маршрутизация запросов и общение с core
+отдача фронта по устройству
+
+*/
 const fs = require('fs');
 const path = require('path');
 const https = require('https');
@@ -16,10 +25,14 @@ require('dotenv').config({ path: path.resolve(__dirname, '../../.env'), quiet: t
 const routesMobile = require('./mobile/routes');
 
 // --- Десктопный бэк как sub-app ---
+
 const routes = require('./desktop/routes/routes');
 const userRoutes = require('./desktop/routes/userRoutes');
 const configRoutes = require('./desktop/routes/configRoutes');
 const kursorRoutes = require('./desktop/routes/kursorRoutes');
+
+
+
 const ControllRetranslations = require('./desktop/services/ControllRetranslations');
 
 const app = express();
@@ -30,7 +43,7 @@ const FRONT_MODE = process.env.FRONT_MODE || 'prod';
 const EDGE_HTTPS_PORT = Number(process.env.EDGE_HTTPS_PORT || 3333);
 const EDGE_PUSH_TOKEN = process.env.EDGE_PUSH_TOKEN || 'dev-edge-push';
 const MOBILE_DIR = path.resolve(ROOT, process.env.MOBILE_DIR || 'front/mobile/client/build');
-
+const MOBILE_DIR2 = path.resolve(ROOT, 'front/desc/build');
 // ---------- SECURITY / COMMON ----------
 app.set('trust proxy', 1);
 
@@ -78,6 +91,26 @@ app.use(
 // --- SPA fallback для мобилки на /m ---
 app.get(['/m'], (req, res) => {
     return res.sendFile(path.join(MOBILE_DIR, 'index.html'));
+});
+
+// --- Конфгуратор десктоп ---
+app.use(
+    '/cfg',
+    express.static(MOBILE_DIR2, {
+        setHeaders(res, p) {
+            res.setHeader(
+                'Cache-Control',
+                p.endsWith('.html')
+                    ? 'no-cache, no-store, must-revalidate'
+                    : 'public, max-age=604800, immutable'
+            );
+        },
+    })
+);
+
+// --- SPA fallback для мобилки на /m ---
+app.get(['/cfg'], (req, res) => {
+    return res.sendFile(path.join(MOBILE_DIR2, 'index.html'));
 });
 
 // --- Корень: если это мобильный HTML-запрос — уводим на /m ---

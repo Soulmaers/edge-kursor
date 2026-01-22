@@ -1,5 +1,8 @@
 
+/*
+запросы к core по телеметрии
 
+*/
 const { core } = require("./http");
 
 async function getLatsMessages(id_object) {

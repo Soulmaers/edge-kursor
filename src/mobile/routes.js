@@ -38,3 +38,11 @@ router.post('/charts/oilInfo', getDataForCharts.getOilInfoData)
 router.post('/charts/detalisation', getDataForCharts.getDetalisationData)
 router.post('/charts/skdsh', getDataForCharts.getSKDSHData)
 
+
+
+//пресет
+router.post('/get_preset', getControllers.getpreset)
+router.get('/get_meta', getControllers.getMeta)
+router.post('/set_config', getControllers.set_config)
+
+

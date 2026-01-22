@@ -1,5 +1,12 @@
 const express = require('express');
 
+
+
+/*
+
+api запросов на core
+
+*/
 class InternalAPI {
 
     constructor({ buckets, lastStore, token }) {

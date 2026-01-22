@@ -14,7 +14,28 @@ class HelpersDefault {
         return session
     }
 
+    static async getAxentaToken() {
+        const url = 'https://axenta.cloud/api/auth/login/';
 
+        const headers = {
+            'Content-Type': 'application/json',
+        };
+
+        const data = {  // ← данные в теле запроса
+            username: 'Курсор',
+            password: 'Password_123!',
+        };
+
+        try {
+            const response = await axios.post(url, data, { headers });
+            console.log('токен' + response.data.token)
+            return response.data.token
+            // return response.data;  // Возвращаем токен или ответ API
+        } catch (e) {
+            console.error('Ошибка авторизации:', e.message);
+            throw e;  // Перебрасываем ошибку дальше
+        }
+    }
     static async updateToken() {
         const url = `https://hst-api.watchit.ru/wialon/ajax.html?svc=token/update&params={
         "callMode":"create","h":"","app":"cursor-gps", "at":0,"dur":0,"fl":-1,"p":"{}","items":[],"deleteAll":false}`;

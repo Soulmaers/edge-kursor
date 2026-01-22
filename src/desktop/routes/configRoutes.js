@@ -39,3 +39,10 @@ router.post('/api/updateObject', controllerConfigurator.updateObject)
 
 //new routes
 router.post('/api/setCfg', controllerConfigurator.setCfg)
+
+
+
+
+
+
+

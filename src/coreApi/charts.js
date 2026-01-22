@@ -1,3 +1,8 @@
+/*
+запросы к core по графикам
+
+*/
+
 const { core } = require("./http");
 
 

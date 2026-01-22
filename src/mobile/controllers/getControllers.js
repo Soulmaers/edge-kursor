@@ -6,6 +6,8 @@ const { GetDataObjects } = require('../modules/auth/GetDataObjects')
 const GetDataFromContent = require('../modules/getIconReports/GetIconReport')
 const { get_pdf } = require('../../coreApi/report')
 
+const { MetaService } = require('../../services/getPreset/services/MetaService')
+const { PresetService } = require('../../services/getPreset/services/PresetService')
 
 exports.getData = async (req, res) => {
     const id = req.body.id
@@ -24,6 +26,48 @@ exports.getIconReport = async (req, res) => {
     res.json(data)
 
 }
+
+
+//тестовые контроллеры по конфигуратору
+
+
+exports.getMeta = async (req, res) => {
+    console.log('мета')
+    const instansMeta = new MetaService()
+    const meta = await instansMeta.getMeta()
+    res.json({ meta })
+}
+exports.getpreset = async (req, res) => {
+    const typeId = Number(req.body.value)
+    console.log(typeId)
+
+    const instancePreset = new PresetService()
+    const preset = await instancePreset.buildPresetByType(typeId)
+    res.json(preset)
+}
+
+exports.set_config = async (req, res) => {
+    const config = req.body.cfg
+    console.log(config)
+
+
+    res.json({ message: 'ок' })
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

@@ -96,7 +96,7 @@ exports.getPropertyGroups = async (session) => {
     try {
         const url = `https://local3.mielta.ru/wialon/ajax.html?svc=core/search_items&params=${encodeURIComponent(JSON.stringify(prms))}&sid=${eid}`;
         const headers = {
-            'Content-Type': 'application/json'
+            'Content-Type': 'application/json',
         };
         const response = await axios.post(url, {}, { headers: headers });
         return response.data.items
@@ -106,31 +106,22 @@ exports.getPropertyGroups = async (session) => {
     }
 };
 
-exports.getPropertyObjects = async (session) => {
-    const eid = session.eid;
-    console.log(eid)
-    const prms = {
-        "spec": {
-            "itemsType": "avl_unit",
-            "propName": "sys_name,sys_unique_id,sys_phone_number",
-            "propValueMask": "*,*,*",
-            "sortType": "sys_name",
-            "propType": "sys_name,sys_unique_id,sys_phone_number",
-            "or_logic": "1"
-        },
-        "force": 0,
-        "flags": 257,
-        "from": 0,
-        "to": 0
-    }
+exports.getPropertyObjects = async (token) => {
+    //  const eid = session.eid;
+    console.log(token)
 
     try {
-        const url = `https://local3.mielta.ru/wialon/ajax.html?svc=core/search_items&params=${encodeURIComponent(JSON.stringify(prms))}&sid=${eid}`;
-        const headers = {
-            'Content-Type': 'application/json'
+        const url = `https://axenta.cloud/api/objects/`;
+        const config = {
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Token ${token}`,
+            },
         };
-        const response = await axios.post(url, {}, { headers: headers });
-        return response.data.items
+        const response = await axios.get(url, config);
+        console.log(response.status)
+        console.log(response.data)
+        // return response.data.items
     }
     catch (e) {
         console.log('ошибка соединения')

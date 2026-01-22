@@ -1,5 +1,8 @@
 
+/*
+метод запроса
 
+*/
 const axios = require("axios");
 
 const core = axios.create({

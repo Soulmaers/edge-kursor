@@ -1,4 +1,9 @@
 
+/*
+запросы к core по событиям
+
+*/
+
 const { core } = require("./http");
 
 

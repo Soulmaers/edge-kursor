@@ -1,4 +1,10 @@
 
+
+/*
+запросы к core по отчетам
+
+*/
+
 const { core } = require("./http");
 
 

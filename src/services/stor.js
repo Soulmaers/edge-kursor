@@ -53,363 +53,1389 @@ const BASE_SENSORS = [
 ];
 
 
+const PROPERTY = {
+    objectname: {
+        value: '',
+        type: 'input',
+        label: 'Имя объекта',
+        placeholder: 'укажите имя объекта',
+        optional: true
+    },
+    typeobject: {
+        value: '',
+        type: 'select',
+        label: 'Тип объекта',
+        placeholder: '',
+        optional: true,
+        options: [
+            { value: '1', label: 'Экскаватор' },
+            { value: '2', label: 'Бульдозер' },
+            { value: '3', label: 'Погрузчик' }
+        ]
+    },
+    typedevice: {
+        value: '',
+        type: 'input',
+        label: 'Тип Устройства',
+        placeholder: 'укажите тип устройства',
+        optional: true
+    },
+    port: {
+        value: '',
+        type: 'input',
+        label: 'Порт',
+        placeholder: 'укажите порт',
+        optional: true
+    },
+    addresssserver: {
+        value: '',
+        type: 'input',
+        label: 'Адрес сервера',
+        placeholder: 'укажите адрес сервера',
+        optional: true
+    },
+    imeidevice: {
+        value: '',
+        type: 'input',
+        label: 'Уникальный ID устройства',
+        placeholder: 'укажите IMEI',
+        optional: true
+    },
+    uz: {
+        value: '',
+        type: 'select',
+        label: 'Учётная запись',
+        placeholder: '',
+        optional: true,
+        options: [
+            { value: '0', label: 'Курсор' },
+            { value: '1', label: 'Бизнес-актив' }
+        ]
+    },
+    phonenumber: {
+        value: '',
+        type: 'input',
+        label: 'Телефонный номер',
+        placeholder: 'укажите телефон',
+        optional: false
+    },
+    markaobject: {
+        value: '',
+        type: 'input',
+        label: 'Марка',
+        placeholder: 'укажите марку',
+        optional: false
+    },
+    modelobject: {
+        value: '',
+        type: 'input',
+        label: 'Модель',
+        placeholder: 'укажите модель',
+        optional: false
+    },
+    vinobject: {
+        value: '',
+        type: 'input',
+        label: 'VIN',
+        placeholder: 'укажите VIN',
+        optional: false
+    },
+    gosnomerobject: {
+        value: '',
+        type: 'input',
+        label: 'Гос. номер',
+        placeholder: 'укажите гос. номер',
+        optional: false
+    },
+    idbitrixobject: {
+        value: '',
+        type: 'select',
+        label: 'ID Bitrix',
+        placeholder: '',
+        optional: false,
+        options: [
+            { value: "0", label: "Howo 622" },
+            { value: "1", label: "Howo 153" }
+        ],
+    },
+}
+
+
 
 const GLOBAL = {
     [VEHICLE_TYPE_IDS.SAMOSVAL]: {
         type: VEHICLE_TYPE_NAMES[VEHICLE_TYPE_IDS.SAMOSVAL],
+        property: PROPERTY,
         events: {
-            refill: { minV: 20, time: 600 },
-            drain: { minV: 20, time: 600 },
-            trips: { minD: 0, speed: 10, sats: 7, engine: 1, max_speed: 96, time_alarm: 45 },
-            parkings: { minD: 300, engine: 0 },
-            idle: { minD: 1200, engine: 1, speed: 10 },
-            stops: { engine: 1, speed: 10 },
+            refill: {
+                enabled: true,
+                uses: { pwr: "oil" },
+                rules: {
+                    oil: { minV: 50, minTime: 300 }
+                }
+            },
+            drain: {
+                enabled: true,
+                uses: { pwr: "oil" },
+                rules: {
+                    oil: { minV: 50, minTime: 300 }
+                }
+            },
+            trips: {
+                enabled: true,
+                uses: { pwr: "pwr", speed: "speed", sats: "sats", mileage: 'mileage' },
+
+                rules: {
+                    pwr: { greaterThan: 27 },
+                    speed: { greaterThan: 10 },
+                    sats: { greaterThan: 7 },
+                    mileage: { greaterThan: 500 }
+                }
+            },
+            stops: {
+                enabled: true,
+                uses: { pwr: "pwr", speed: "speed", sats: "sats" },
+
+                rules: {
+                    pwr: { greaterThan: 27 },
+                    speed: { greaterThan: 10 },
+                    sats: { greaterThan: 7 }
+                }
+            },
+            parkings: {
+                enabled: true,
+                uses: { pwr: "pwr" },
+                rules: {
+                    pwr: { greaterThan: 27 },
+                }
+            },
+            idle: {
+                enabled: true,
+                uses: { pwr: "pwr", speed: 'speed' },
+                rules: { pwr: { greaterThan: 27 }, speed: { speed: 10 }, sats: { sats: 7 }, time: { time: 1200 } }
+            },
+
             pressure: {},
             temp: {},
-            speed: { maxS: 96, timeD: 30 },
+            speed: {
+                enabled: true,
+                uses: { speed: "speed", sats: 'sats' },
+                rules: { speed: { greaterThan: 96 }, sats: { sats: 7 }, time: { time: 60 } }
+            },
+
             geo: {},
-            engine: { pwr: 12.7 },
-            ignition: { engine: 1 }
+            moto: {
+                enabled: true,
+                uses: { pwr: "pwr" },
+                rules: { pwr: { greaterThan: 27 }, time: { time: 300 } }
+            }
         },
         sensors: { base_sensors: BASE_SENSORS, custom_sensors: [] },
         ui: {
-            sensors: ['speed', 'ignition', 'engine', 'pwr', 'oil', 'rpm', 'mileage', 'engine_hours', 'engine_oil_temp', 'oiltemp']
+            panel: {
+                slots: ['speed', 'ignition', 'pwr', 'oil', 'engine', 'mileage', 'engine_hours',
+                    'engine_coolant_temp', 'engine_rpm', 'oiltemp']
+            }
         }
     },
     [VEHICLE_TYPE_IDS.BETONOMESHALKA]: {
         type: VEHICLE_TYPE_NAMES[VEHICLE_TYPE_IDS.BETONOMESHALKA],
+        property: PROPERTY,
         events: {
-            refill: { minV: 20, time: 600 },
-            drain: { minV: 20, time: 600 },
-            trips: { minD: 0, speed: 10, sats: 7, engine: 1, max_speed: 96, time_alarm: 45 },
-            parkings: { minD: 300, engine: 0 },
-            idle: { minD: 1200, engine: 1, speed: 10 },
-            stops: { engine: 1, speed: 10 },
+            refill: {
+                enabled: true,
+                uses: { pwr: "oil" },
+                rules: {
+                    oil: { minV: 50, minTime: 300 }
+                }
+            },
+            drain: {
+                enabled: true,
+                uses: { pwr: "oil" },
+                rules: {
+                    oil: { minV: 50, minTime: 300 }
+                }
+            },
+            trips: {
+                enabled: true,
+                uses: { pwr: "pwr", speed: "speed", sats: "sats", mileage: 'mileage' },
+
+                rules: {
+                    pwr: { greaterThan: 27 },
+                    speed: { greaterThan: 10 },
+                    sats: { greaterThan: 7 },
+                    mileage: { greaterThan: 500 }
+                }
+            },
+            stops: {
+                enabled: true,
+                uses: { pwr: "pwr", speed: "speed", sats: "sats" },
+
+                rules: {
+                    pwr: { greaterThan: 27 },
+                    speed: { greaterThan: 10 },
+                    sats: { greaterThan: 7 }
+                }
+            },
+            parkings: {
+                enabled: true,
+                uses: { pwr: "pwr" },
+                rules: {
+                    pwr: { greaterThan: 27 },
+                }
+            },
+            idle: {
+                enabled: true,
+                uses: { pwr: "pwr", speed: 'speed' },
+                rules: { pwr: { greaterThan: 27 }, speed: { speed: 10 }, sats: { sats: 7 }, time: { time: 1200 } }
+            },
+
             pressure: {},
             temp: {},
-            speed: { maxS: 96, timeD: 30 },
+            speed: {
+                enabled: true,
+                uses: { speed: "speed", sats: 'sats' },
+                rules: { speed: { greaterThan: 96 }, sats: { sats: 7 }, time: { time: 60 } }
+            },
+
             geo: {},
-            engine: { pwr: 12.7 },
-            ignition: { engine: 1 }
+            moto: {
+                enabled: true,
+                uses: { pwr: "pwr" },
+                rules: { pwr: { greaterThan: 27 }, time: { time: 300 } }
+            }
         },
         sensors: { base_sensors: BASE_SENSORS, custom_sensors: [] },
         ui: {
-            sensors: ['speed', 'ignition', 'engine', 'pwr', 'oil', 'rpm', 'mileage', 'engine_hours', 'engine_oil_temp', 'oiltemp']
+            panel: {
+                slots: ['speed', 'ignition', 'pwr', 'oil', 'engine', 'mileage', 'engine_hours',
+                    'engine_coolant_temp', 'engine_rpm', 'oiltemp']
+            }
         }
     },
     [VEHICLE_TYPE_IDS.BENZOVOZ]: {
         type: VEHICLE_TYPE_NAMES[VEHICLE_TYPE_IDS.BENZOVOZ],
+        property: PROPERTY,
         events: {
-            refill: { minV: 20, time: 600 },
-            drain: { minV: 20, time: 600 },
-            trips: { minD: 0, speed: 10, sats: 7, engine: 1, max_speed: 96, time_alarm: 45 },
-            parkings: { minD: 300, engine: 0 },
-            idle: { minD: 1200, engine: 1, speed: 10 },
-            stops: { engine: 1, speed: 10 },
+            refill: {
+                enabled: true,
+                uses: { pwr: "oil" },
+                rules: {
+                    oil: { minV: 50, minTime: 300 }
+                }
+            },
+            drain: {
+                enabled: true,
+                uses: { pwr: "oil" },
+                rules: {
+                    oil: { minV: 50, minTime: 300 }
+                }
+            },
+            trips: {
+                enabled: true,
+                uses: { pwr: "pwr", speed: "speed", sats: "sats", mileage: 'mileage' },
+
+                rules: {
+                    pwr: { greaterThan: 27 },
+                    speed: { greaterThan: 10 },
+                    sats: { greaterThan: 7 },
+                    mileage: { greaterThan: 500 }
+                }
+            },
+            stops: {
+                enabled: true,
+                uses: { pwr: "pwr", speed: "speed", sats: "sats" },
+
+                rules: {
+                    pwr: { greaterThan: 27 },
+                    speed: { greaterThan: 10 },
+                    sats: { greaterThan: 7 }
+                }
+            },
+            parkings: {
+                enabled: true,
+                uses: { pwr: "pwr" },
+                rules: {
+                    pwr: { greaterThan: 27 },
+                }
+            },
+            idle: {
+                enabled: true,
+                uses: { pwr: "pwr", speed: 'speed' },
+                rules: { pwr: { greaterThan: 27 }, speed: { speed: 10 }, sats: { sats: 7 }, time: { time: 1200 } }
+            },
+
             pressure: {},
             temp: {},
-            speed: { maxS: 96, timeD: 30 },
+            speed: {
+                enabled: true,
+                uses: { speed: "speed", sats: 'sats' },
+                rules: { speed: { greaterThan: 96 }, sats: { sats: 7 }, time: { time: 60 } }
+            },
+
             geo: {},
-            engine: { pwr: 12.7 },
-            ignition: { engine: 1 }
+            moto: {
+                enabled: true,
+                uses: { pwr: "pwr" },
+                rules: { pwr: { greaterThan: 27 }, time: { time: 300 } }
+            }
         },
         sensors: { base_sensors: BASE_SENSORS, custom_sensors: [] },
         ui: {
-            sensors: ['speed', 'ignition', 'engine', 'pwr', 'oil', 'rpm', 'mileage', 'engine_hours', 'engine_oil_temp', 'oiltemp']
+            panel: {
+                slots: ['speed', 'ignition', 'pwr', 'oil', 'engine', 'mileage', 'engine_hours',
+                    'engine_coolant_temp', 'engine_rpm', 'oiltemp']
+            }
         }
     },
     [VEHICLE_TYPE_IDS.FURA]: {
         type: VEHICLE_TYPE_NAMES[VEHICLE_TYPE_IDS.FURA],
+        property: PROPERTY,
         events: {
-            refill: { minV: 20, time: 600 },
-            drain: { minV: 20, time: 600 },
-            trips: { minD: 0, speed: 10, sats: 7, engine: 1, max_speed: 96, time_alarm: 45 },
-            parkings: { minD: 300, engine: 0 },
-            idle: { minD: 1200, engine: 1, speed: 10 },
-            stops: { engine: 1, speed: 10 },
+            refill: {
+                enabled: true,
+                uses: { pwr: "oil" },
+                rules: {
+                    oil: { minV: 50, minTime: 300 }
+                }
+            },
+            drain: {
+                enabled: true,
+                uses: { pwr: "oil" },
+                rules: {
+                    oil: { minV: 50, minTime: 300 }
+                }
+            },
+            trips: {
+                enabled: true,
+                uses: { pwr: "pwr", speed: "speed", sats: "sats", mileage: 'mileage' },
+
+                rules: {
+                    pwr: { greaterThan: 27 },
+                    speed: { greaterThan: 10 },
+                    sats: { greaterThan: 7 },
+                    mileage: { greaterThan: 500 }
+                }
+            },
+            stops: {
+                enabled: true,
+                uses: { pwr: "pwr", speed: "speed", sats: "sats" },
+
+                rules: {
+                    pwr: { greaterThan: 27 },
+                    speed: { greaterThan: 10 },
+                    sats: { greaterThan: 7 }
+                }
+            },
+            parkings: {
+                enabled: true,
+                uses: { pwr: "pwr" },
+                rules: {
+                    pwr: { greaterThan: 27 },
+                }
+            },
+            idle: {
+                enabled: true,
+                uses: { pwr: "pwr", speed: 'speed' },
+                rules: { pwr: { greaterThan: 27 }, speed: { speed: 10 }, sats: { sats: 7 }, time: { time: 1200 } }
+            },
+
             pressure: {},
             temp: {},
-            speed: { maxS: 96, timeD: 30 },
+            speed: {
+                enabled: true,
+                uses: { speed: "speed", sats: 'sats' },
+                rules: { speed: { greaterThan: 96 }, sats: { sats: 7 }, time: { time: 60 } }
+            },
+
             geo: {},
-            engine: { pwr: 12.7 },
-            ignition: { engine: 1 }
+            moto: {
+                enabled: true,
+                uses: { pwr: "pwr" },
+                rules: { pwr: { greaterThan: 27 }, time: { time: 300 } }
+            }
         },
         sensors: { base_sensors: BASE_SENSORS, custom_sensors: [] },
         ui: {
-            sensors: ['speed', 'ignition', 'engine', 'pwr', 'oil', 'rpm', 'mileage', 'engine_hours', 'engine_oil_temp', 'oiltemp']
+            panel: {
+                slots: ['speed', 'ignition', 'pwr', 'oil', 'engine', 'mileage', 'engine_hours',
+                    'engine_coolant_temp', 'engine_rpm', 'oiltemp']
+            }
         }
     },
     [VEHICLE_TYPE_IDS.LEGKOVOY]: {
         type: VEHICLE_TYPE_NAMES[VEHICLE_TYPE_IDS.LEGKOVOY],
+        property: PROPERTY,
         events: {
-            refill: { minV: 5, time: 600 },
-            drain: { minV: 5, time: 600 },
-            trips: { minD: 0, speed: 10, sats: 7, engine: 1, max_speed: 96, time_alarm: 45 },
-            parkings: { minD: 300, engine: 0 },
-            idle: { minD: 1200, engine: 1, speed: 10 },
-            stops: { engine: 1, speed: 10 },
+            refill: {
+                enabled: true,
+                uses: { pwr: "oil" },
+                rules: {
+                    oil: { minV: 50, minTime: 300 }
+                }
+            },
+            drain: {
+                enabled: true,
+                uses: { pwr: "oil" },
+                rules: {
+                    oil: { minV: 50, minTime: 300 }
+                }
+            },
+            trips: {
+                enabled: true,
+                uses: { pwr: "pwr", speed: "speed", sats: "sats", mileage: 'mileage' },
+
+                rules: {
+                    pwr: { greaterThan: 27 },
+                    speed: { greaterThan: 10 },
+                    sats: { greaterThan: 7 },
+                    mileage: { greaterThan: 500 }
+                }
+            },
+            stops: {
+                enabled: true,
+                uses: { pwr: "pwr", speed: "speed", sats: "sats" },
+
+                rules: {
+                    pwr: { greaterThan: 27 },
+                    speed: { greaterThan: 10 },
+                    sats: { greaterThan: 7 }
+                }
+            },
+            parkings: {
+                enabled: true,
+                uses: { pwr: "pwr" },
+                rules: {
+                    pwr: { greaterThan: 27 },
+                }
+            },
+            idle: {
+                enabled: true,
+                uses: { pwr: "pwr", speed: 'speed' },
+                rules: { pwr: { greaterThan: 27 }, speed: { speed: 10 }, sats: { sats: 7 }, time: { time: 1200 } }
+            },
+
             pressure: {},
             temp: {},
-            speed: { maxS: 96, timeD: 30 },
+            speed: {
+                enabled: true,
+                uses: { speed: "speed", sats: 'sats' },
+                rules: { speed: { greaterThan: 96 }, sats: { sats: 7 }, time: { time: 60 } }
+            },
+
             geo: {},
-            engine: { pwr: 12.7 },
-            ignition: { engine: 1 }
+            moto: {
+                enabled: true,
+                uses: { pwr: "pwr" },
+                rules: { pwr: { greaterThan: 27 }, time: { time: 300 } }
+            }
         },
         sensors: { base_sensors: BASE_SENSORS, custom_sensors: [] },
         ui: {
-            sensors: ['speed', 'ignition', 'engine', 'pwr', 'oil', 'rpm', 'mileage', 'engine_hours', 'engine_oil_temp', 'oiltemp']
+            panel: {
+                slots: ['speed', 'ignition', 'pwr', 'oil', 'engine', 'mileage', 'engine_hours',
+                    'engine_coolant_temp', 'engine_rpm', 'oiltemp']
+            }
         }
     },
     [VEHICLE_TYPE_IDS.FURGON]: {
         type: VEHICLE_TYPE_NAMES[VEHICLE_TYPE_IDS.FURGON],
+        property: PROPERTY,
         events: {
-            refill: { minV: 10, time: 600 },
-            drain: { minV: 10, time: 600 },
-            trips: { minD: 0, speed: 10, sats: 7, engine: 1, max_speed: 96, time_alarm: 45 },
-            parkings: { minD: 300, engine: 0 },
-            idle: { minD: 1200, engine: 1, speed: 10 },
-            stops: { engine: 1, speed: 10 },
+            refill: {
+                enabled: true,
+                uses: { pwr: "oil" },
+                rules: {
+                    oil: { minV: 50, minTime: 300 }
+                }
+            },
+            drain: {
+                enabled: true,
+                uses: { pwr: "oil" },
+                rules: {
+                    oil: { minV: 50, minTime: 300 }
+                }
+            },
+            trips: {
+                enabled: true,
+                uses: { pwr: "pwr", speed: "speed", sats: "sats", mileage: 'mileage' },
+
+                rules: {
+                    pwr: { greaterThan: 27 },
+                    speed: { greaterThan: 10 },
+                    sats: { greaterThan: 7 },
+                    mileage: { greaterThan: 500 }
+                }
+            },
+            stops: {
+                enabled: true,
+                uses: { pwr: "pwr", speed: "speed", sats: "sats" },
+
+                rules: {
+                    pwr: { greaterThan: 27 },
+                    speed: { greaterThan: 10 },
+                    sats: { greaterThan: 7 }
+                }
+            },
+            parkings: {
+                enabled: true,
+                uses: { pwr: "pwr" },
+                rules: {
+                    pwr: { greaterThan: 27 },
+                }
+            },
+            idle: {
+                enabled: true,
+                uses: { pwr: "pwr", speed: 'speed' },
+                rules: { pwr: { greaterThan: 27 }, speed: { speed: 10 }, sats: { sats: 7 }, time: { time: 1200 } }
+            },
+
             pressure: {},
             temp: {},
-            speed: { maxS: 126, timeD: 30 },
+            speed: {
+                enabled: true,
+                uses: { speed: "speed", sats: 'sats' },
+                rules: { speed: { greaterThan: 96 }, sats: { sats: 7 }, time: { time: 60 } }
+            },
+
             geo: {},
-            engine: { pwr: 12.7 },
-            ignition: { engine: 1 }
+            moto: {
+                enabled: true,
+                uses: { pwr: "pwr" },
+                rules: { pwr: { greaterThan: 27 }, time: { time: 300 } }
+            }
         },
         sensors: { base_sensors: BASE_SENSORS, custom_sensors: [] },
         ui: {
-            sensors: ['speed', 'ignition', 'engine', 'pwr', 'oil', 'rpm', 'mileage', 'engine_hours', 'engine_oil_temp', 'oiltemp']
+            panel: {
+                slots: ['speed', 'ignition', 'pwr', 'oil', 'engine', 'mileage', 'engine_hours',
+                    'engine_coolant_temp', 'engine_rpm', 'oiltemp']
+            }
         }
     },
     [VEHICLE_TYPE_IDS.GAZEL]: {
         type: VEHICLE_TYPE_NAMES[VEHICLE_TYPE_IDS.GAZEL],
+        property: PROPERTY,
         events: {
-            refill: { minV: 10, time: 600 },
-            drain: { minV: 10, time: 600 },
-            trips: { minD: 0, speed: 10, sats: 7, engine: 1, max_speed: 96, time_alarm: 45 },
-            parkings: { minD: 300, engine: 0 },
-            idle: { minD: 1200, engine: 1, speed: 10 },
-            stops: { engine: 1, speed: 10 },
+            refill: {
+                enabled: true,
+                uses: { pwr: "oil" },
+                rules: {
+                    oil: { minV: 50, minTime: 300 }
+                }
+            },
+            drain: {
+                enabled: true,
+                uses: { pwr: "oil" },
+                rules: {
+                    oil: { minV: 50, minTime: 300 }
+                }
+            },
+            trips: {
+                enabled: true,
+                uses: { pwr: "pwr", speed: "speed", sats: "sats", mileage: 'mileage' },
+
+                rules: {
+                    pwr: { greaterThan: 27 },
+                    speed: { greaterThan: 10 },
+                    sats: { greaterThan: 7 },
+                    mileage: { greaterThan: 500 }
+                }
+            },
+            stops: {
+                enabled: true,
+                uses: { pwr: "pwr", speed: "speed", sats: "sats" },
+
+                rules: {
+                    pwr: { greaterThan: 27 },
+                    speed: { greaterThan: 10 },
+                    sats: { greaterThan: 7 }
+                }
+            },
+            parkings: {
+                enabled: true,
+                uses: { pwr: "pwr" },
+                rules: {
+                    pwr: { greaterThan: 27 },
+                }
+            },
+            idle: {
+                enabled: true,
+                uses: { pwr: "pwr", speed: 'speed' },
+                rules: { pwr: { greaterThan: 27 }, speed: { speed: 10 }, sats: { sats: 7 }, time: { time: 1200 } }
+            },
+
             pressure: {},
             temp: {},
-            speed: { maxS: 126, timeD: 30 },
+            speed: {
+                enabled: true,
+                uses: { speed: "speed", sats: 'sats' },
+                rules: { speed: { greaterThan: 96 }, sats: { sats: 7 }, time: { time: 60 } }
+            },
+
             geo: {},
-            engine: { pwr: 12.7 },
-            ignition: { engine: 1 }
+            moto: {
+                enabled: true,
+                uses: { pwr: "pwr" },
+                rules: { pwr: { greaterThan: 27 }, time: { time: 300 } }
+            }
         },
         sensors: { base_sensors: BASE_SENSORS, custom_sensors: [] },
         ui: {
-            sensors: ['speed', 'ignition', 'engine', 'pwr', 'oil', 'rpm', 'mileage', 'engine_hours', 'engine_oil_temp', 'oiltemp']
+            panel: {
+                slots: ['speed', 'ignition', 'pwr', 'oil', 'engine', 'mileage', 'engine_hours',
+                    'engine_coolant_temp', 'engine_rpm', 'oiltemp']
+            }
         }
     },
     [VEHICLE_TYPE_IDS.MANIPULYATOR]: {
         type: VEHICLE_TYPE_NAMES[VEHICLE_TYPE_IDS.MANIPULYATOR],
+        property: PROPERTY,
         events: {
-            refill: { minV: 20, time: 600 },
-            drain: { minV: 20, time: 600 },
-            trips: { minD: 0, speed: 10, sats: 7, engine: 1, max_speed: 96, time_alarm: 45 },
-            parkings: { minD: 300, engine: 0 },
-            idle: { minD: 1200, engine: 1, speed: 10 },
-            stops: { engine: 1, speed: 10 },
+            refill: {
+                enabled: true,
+                uses: { pwr: "oil" },
+                rules: {
+                    oil: { minV: 50, minTime: 300 }
+                }
+            },
+            drain: {
+                enabled: true,
+                uses: { pwr: "oil" },
+                rules: {
+                    oil: { minV: 50, minTime: 300 }
+                }
+            },
+            trips: {
+                enabled: true,
+                uses: { pwr: "pwr", speed: "speed", sats: "sats", mileage: 'mileage' },
+
+                rules: {
+                    pwr: { greaterThan: 27 },
+                    speed: { greaterThan: 10 },
+                    sats: { greaterThan: 7 },
+                    mileage: { greaterThan: 500 }
+                }
+            },
+            stops: {
+                enabled: true,
+                uses: { pwr: "pwr", speed: "speed", sats: "sats" },
+
+                rules: {
+                    pwr: { greaterThan: 27 },
+                    speed: { greaterThan: 10 },
+                    sats: { greaterThan: 7 }
+                }
+            },
+            parkings: {
+                enabled: true,
+                uses: { pwr: "pwr" },
+                rules: {
+                    pwr: { greaterThan: 27 },
+                }
+            },
+            idle: {
+                enabled: true,
+                uses: { pwr: "pwr", speed: 'speed' },
+                rules: { pwr: { greaterThan: 27 }, speed: { speed: 10 }, sats: { sats: 7 }, time: { time: 1200 } }
+            },
+
             pressure: {},
             temp: {},
-            speed: { maxS: 96, timeD: 30 },
+            speed: {
+                enabled: true,
+                uses: { speed: "speed", sats: 'sats' },
+                rules: { speed: { greaterThan: 96 }, sats: { sats: 7 }, time: { time: 60 } }
+            },
+
             geo: {},
-            engine: { pwr: 12.7 },
-            ignition: { engine: 1 }
+            moto: {
+                enabled: true,
+                uses: { pwr: "pwr" },
+                rules: { pwr: { greaterThan: 27 }, time: { time: 300 } }
+            }
         },
         sensors: { base_sensors: BASE_SENSORS, custom_sensors: [] },
         ui: {
-            sensors: ['speed', 'ignition', 'engine', 'pwr', 'oil', 'rpm', 'mileage', 'engine_hours', 'engine_oil_temp', 'oiltemp']
+            panel: {
+                slots: ['speed', 'ignition', 'pwr', 'oil', 'engine', 'mileage', 'engine_hours',
+                    'engine_coolant_temp', 'engine_rpm', 'oiltemp']
+            }
         }
     },
     [VEHICLE_TYPE_IDS.KRAN]: {
         type: VEHICLE_TYPE_NAMES[VEHICLE_TYPE_IDS.KRAN],
+        property: PROPERTY,
         events: {
-            refill: { minV: 20, time: 600 },
-            drain: { minV: 20, time: 600 },
-            trips: { minD: 0, speed: 10, sats: 7, engine: 1, max_speed: 96, time_alarm: 45 },
-            parkings: { minD: 300, engine: 0 },
-            idle: { minD: 1200, engine: 1, speed: 10 },
-            stops: { engine: 1, speed: 10 },
+            refill: {
+                enabled: true,
+                uses: { pwr: "oil" },
+                rules: {
+                    oil: { minV: 50, minTime: 300 }
+                }
+            },
+            drain: {
+                enabled: true,
+                uses: { pwr: "oil" },
+                rules: {
+                    oil: { minV: 50, minTime: 300 }
+                }
+            },
+            trips: {
+                enabled: true,
+                uses: { pwr: "pwr", speed: "speed", sats: "sats", mileage: 'mileage' },
+
+                rules: {
+                    pwr: { greaterThan: 27 },
+                    speed: { greaterThan: 10 },
+                    sats: { greaterThan: 7 },
+                    mileage: { greaterThan: 500 }
+                }
+            },
+            stops: {
+                enabled: true,
+                uses: { pwr: "pwr", speed: "speed", sats: "sats" },
+
+                rules: {
+                    pwr: { greaterThan: 27 },
+                    speed: { greaterThan: 10 },
+                    sats: { greaterThan: 7 }
+                }
+            },
+            parkings: {
+                enabled: true,
+                uses: { pwr: "pwr" },
+                rules: {
+                    pwr: { greaterThan: 27 },
+                }
+            },
+            idle: {
+                enabled: true,
+                uses: { pwr: "pwr", speed: 'speed' },
+                rules: { pwr: { greaterThan: 27 }, speed: { speed: 10 }, sats: { sats: 7 }, time: { time: 1200 } }
+            },
+
             pressure: {},
             temp: {},
-            speed: { maxS: 96, timeD: 30 },
+            speed: {
+                enabled: true,
+                uses: { speed: "speed", sats: 'sats' },
+                rules: { speed: { greaterThan: 96 }, sats: { sats: 7 }, time: { time: 60 } }
+            },
+
             geo: {},
-            engine: { pwr: 12.7 },
-            ignition: { engine: 1 }
+            moto: {
+                enabled: true,
+                uses: { pwr: "pwr" },
+                rules: { pwr: { greaterThan: 27 }, time: { time: 300 } }
+            }
         },
         sensors: { base_sensors: BASE_SENSORS, custom_sensors: [] },
         ui: {
-            sensors: ['speed', 'ignition', 'engine', 'pwr', 'oil', 'rpm', 'mileage', 'engine_hours', 'engine_oil_temp', 'oiltemp']
+            panel: {
+                slots: ['speed', 'ignition', 'pwr', 'oil', 'engine', 'mileage', 'engine_hours',
+                    'engine_coolant_temp', 'engine_rpm', 'oiltemp']
+            }
         }
     },
     [VEHICLE_TYPE_IDS.KATOK]: {
         type: VEHICLE_TYPE_NAMES[VEHICLE_TYPE_IDS.KATOK],
+        property: PROPERTY,
         events: {
-            refill: { minV: 20, time: 600 },
-            drain: { minV: 20, time: 600 },
-            trips: { minD: 0, speed: 10, sats: 7, engine: 1, max_speed: 96, time_alarm: 45 },
-            parkings: { minD: 300, engine: 0 },
-            idle: { minD: 1200, engine: 1, speed: 10 },
-            stops: { engine: 1, speed: 10 },
+            refill: {
+                enabled: true,
+                uses: { pwr: "oil" },
+                rules: {
+                    oil: { minV: 50, minTime: 300 }
+                }
+            },
+            drain: {
+                enabled: true,
+                uses: { pwr: "oil" },
+                rules: {
+                    oil: { minV: 50, minTime: 300 }
+                }
+            },
+            trips: {
+                enabled: true,
+                uses: { pwr: "pwr", speed: "speed", sats: "sats", mileage: 'mileage' },
+
+                rules: {
+                    pwr: { greaterThan: 27 },
+                    speed: { greaterThan: 10 },
+                    sats: { greaterThan: 7 },
+                    mileage: { greaterThan: 500 }
+                }
+            },
+            stops: {
+                enabled: true,
+                uses: { pwr: "pwr", speed: "speed", sats: "sats" },
+
+                rules: {
+                    pwr: { greaterThan: 27 },
+                    speed: { greaterThan: 10 },
+                    sats: { greaterThan: 7 }
+                }
+            },
+            parkings: {
+                enabled: true,
+                uses: { pwr: "pwr" },
+                rules: {
+                    pwr: { greaterThan: 27 },
+                }
+            },
+            idle: {
+                enabled: true,
+                uses: { pwr: "pwr", speed: 'speed' },
+                rules: { pwr: { greaterThan: 27 }, speed: { speed: 10 }, sats: { sats: 7 }, time: { time: 1200 } }
+            },
+
             pressure: {},
             temp: {},
-            speed: { maxS: 96, timeD: 30 },
+            speed: {
+                enabled: true,
+                uses: { speed: "speed", sats: 'sats' },
+                rules: { speed: { greaterThan: 96 }, sats: { sats: 7 }, time: { time: 60 } }
+            },
+
             geo: {},
-            engine: { pwr: 12.7 },
-            ignition: { engine: 1 }
+            moto: {
+                enabled: true,
+                uses: { pwr: "pwr" },
+                rules: { pwr: { greaterThan: 27 }, time: { time: 300 } }
+            }
         },
         sensors: { base_sensors: BASE_SENSORS, custom_sensors: [] },
         ui: {
-            sensors: ['speed', 'ignition', 'engine', 'pwr', 'oil', 'rpm', 'mileage', 'engine_hours', 'engine_oil_temp', 'oiltemp']
+            panel: {
+                slots: ['speed', 'ignition', 'pwr', 'oil', 'engine', 'mileage', 'engine_hours',
+                    'engine_coolant_temp', 'engine_rpm', 'oiltemp']
+            }
         }
     },
     [VEHICLE_TYPE_IDS.TRAKTOR]: {
         type: VEHICLE_TYPE_NAMES[VEHICLE_TYPE_IDS.TRAKTOR],
+        property: PROPERTY,
         events: {
-            refill: { minV: 20, time: 600 },
-            drain: { minV: 20, time: 600 },
-            trips: { minD: 0, speed: 10, sats: 7, engine: 1, max_speed: 96, time_alarm: 45 },
-            parkings: { minD: 300, engine: 0 },
-            idle: { minD: 1200, engine: 1, speed: 10 },
-            stops: { engine: 1, speed: 10 },
+            refill: {
+                enabled: true,
+                uses: { pwr: "oil" },
+                rules: {
+                    oil: { minV: 50, minTime: 300 }
+                }
+            },
+            drain: {
+                enabled: true,
+                uses: { pwr: "oil" },
+                rules: {
+                    oil: { minV: 50, minTime: 300 }
+                }
+            },
+            trips: {
+                enabled: true,
+                uses: { pwr: "pwr", speed: "speed", sats: "sats", mileage: 'mileage' },
+
+                rules: {
+                    pwr: { greaterThan: 27 },
+                    speed: { greaterThan: 10 },
+                    sats: { greaterThan: 7 },
+                    mileage: { greaterThan: 500 }
+                }
+            },
+            stops: {
+                enabled: true,
+                uses: { pwr: "pwr", speed: "speed", sats: "sats" },
+
+                rules: {
+                    pwr: { greaterThan: 27 },
+                    speed: { greaterThan: 10 },
+                    sats: { greaterThan: 7 }
+                }
+            },
+            parkings: {
+                enabled: true,
+                uses: { pwr: "pwr" },
+                rules: {
+                    pwr: { greaterThan: 27 },
+                }
+            },
+            idle: {
+                enabled: true,
+                uses: { pwr: "pwr", speed: 'speed' },
+                rules: { pwr: { greaterThan: 27 }, speed: { speed: 10 }, sats: { sats: 7 }, time: { time: 1200 } }
+            },
+
             pressure: {},
             temp: {},
-            speed: { maxS: 96, timeD: 30 },
+            speed: {
+                enabled: true,
+                uses: { speed: "speed", sats: 'sats' },
+                rules: { speed: { greaterThan: 96 }, sats: { sats: 7 }, time: { time: 60 } }
+            },
+
             geo: {},
-            engine: { pwr: 12.7 },
-            ignition: { engine: 1 }
+            moto: {
+                enabled: true,
+                uses: { pwr: "pwr" },
+                rules: { pwr: { greaterThan: 27 }, time: { time: 300 } }
+            }
         },
         sensors: { base_sensors: BASE_SENSORS, custom_sensors: [] },
         ui: {
-            sensors: ['speed', 'ignition', 'engine', 'pwr', 'oil', 'rpm', 'mileage', 'engine_hours', 'engine_oil_temp', 'oiltemp']
+            panel: {
+                slots: ['speed', 'ignition', 'pwr', 'oil', 'engine', 'mileage', 'engine_hours',
+                    'engine_coolant_temp', 'engine_rpm', 'oiltemp']
+            }
         }
     },
     [VEHICLE_TYPE_IDS.EKSKAVATOR_POGRUZCHIK]: {
         type: VEHICLE_TYPE_NAMES[VEHICLE_TYPE_IDS.EKSKAVATOR_POGRUZCHIK],
+        property: PROPERTY,
         events: {
-            refill: { minV: 20, time: 600 },
-            drain: { minV: 20, time: 600 },
-            trips: { minD: 0, speed: 10, sats: 7, engine: 1, max_speed: 96, time_alarm: 45 },
-            parkings: { minD: 300, engine: 0 },
-            idle: { minD: 1200, engine: 1, speed: 10 },
-            stops: { engine: 1, speed: 10 },
+            refill: {
+                enabled: true,
+                uses: { pwr: "oil" },
+                rules: {
+                    oil: { minV: 50, minTime: 300 }
+                }
+            },
+            drain: {
+                enabled: true,
+                uses: { pwr: "oil" },
+                rules: {
+                    oil: { minV: 50, minTime: 300 }
+                }
+            },
+            trips: {
+                enabled: true,
+                uses: { pwr: "pwr", speed: "speed", sats: "sats", mileage: 'mileage' },
+
+                rules: {
+                    pwr: { greaterThan: 27 },
+                    speed: { greaterThan: 10 },
+                    sats: { greaterThan: 7 },
+                    mileage: { greaterThan: 500 }
+                }
+            },
+            stops: {
+                enabled: true,
+                uses: { pwr: "pwr", speed: "speed", sats: "sats" },
+
+                rules: {
+                    pwr: { greaterThan: 27 },
+                    speed: { greaterThan: 10 },
+                    sats: { greaterThan: 7 }
+                }
+            },
+            parkings: {
+                enabled: true,
+                uses: { pwr: "pwr" },
+                rules: {
+                    pwr: { greaterThan: 27 },
+                }
+            },
+            idle: {
+                enabled: true,
+                uses: { pwr: "pwr", speed: 'speed' },
+                rules: { pwr: { greaterThan: 27 }, speed: { speed: 10 }, sats: { sats: 7 }, time: { time: 1200 } }
+            },
+
             pressure: {},
             temp: {},
-            speed: { maxS: 96, timeD: 30 },
+            speed: {
+                enabled: true,
+                uses: { speed: "speed", sats: 'sats' },
+                rules: { speed: { greaterThan: 96 }, sats: { sats: 7 }, time: { time: 60 } }
+            },
+
             geo: {},
-            engine: { pwr: 12.7 },
-            ignition: { engine: 1 }
+            moto: {
+                enabled: true,
+                uses: { pwr: "pwr" },
+                rules: { pwr: { greaterThan: 27 }, time: { time: 300 } }
+            }
         },
         sensors: { base_sensors: BASE_SENSORS, custom_sensors: [] },
         ui: {
-            sensors: ['speed', 'ignition', 'engine', 'pwr', 'oil', 'rpm', 'mileage', 'engine_hours', 'engine_oil_temp', 'oiltemp']
+            panel: {
+                slots: ['speed', 'ignition', 'pwr', 'oil', 'engine', 'mileage', 'engine_hours',
+                    'engine_coolant_temp', 'engine_rpm', 'oiltemp']
+            }
         }
     },
     [VEHICLE_TYPE_IDS.FRONTALNY_POGRUZCHIK]: {
         type: VEHICLE_TYPE_NAMES[VEHICLE_TYPE_IDS.FRONTALNY_POGRUZCHIK],
+        property: PROPERTY,
         events: {
-            refill: { minV: 20, time: 600 },
-            drain: { minV: 20, time: 600 },
-            trips: { minD: 0, speed: 10, sats: 7, engine: 1, max_speed: 96, time_alarm: 45 },
-            parkings: { minD: 300, engine: 0 },
-            idle: { minD: 1200, engine: 1, speed: 10 },
-            stops: { engine: 1, speed: 10 },
+            refill: {
+                enabled: true,
+                uses: { pwr: "oil" },
+                rules: {
+                    oil: { minV: 50, minTime: 300 }
+                }
+            },
+            drain: {
+                enabled: true,
+                uses: { pwr: "oil" },
+                rules: {
+                    oil: { minV: 50, minTime: 300 }
+                }
+            },
+            trips: {
+                enabled: true,
+                uses: { pwr: "pwr", speed: "speed", sats: "sats", mileage: 'mileage' },
+
+                rules: {
+                    pwr: { greaterThan: 27 },
+                    speed: { greaterThan: 10 },
+                    sats: { greaterThan: 7 },
+                    mileage: { greaterThan: 500 }
+                }
+            },
+            stops: {
+                enabled: true,
+                uses: { pwr: "pwr", speed: "speed", sats: "sats" },
+
+                rules: {
+                    pwr: { greaterThan: 27 },
+                    speed: { greaterThan: 10 },
+                    sats: { greaterThan: 7 }
+                }
+            },
+            parkings: {
+                enabled: true,
+                uses: { pwr: "pwr" },
+                rules: {
+                    pwr: { greaterThan: 27 },
+                }
+            },
+            idle: {
+                enabled: true,
+                uses: { pwr: "pwr", speed: 'speed' },
+                rules: { pwr: { greaterThan: 27 }, speed: { speed: 10 }, sats: { sats: 7 }, time: { time: 1200 } }
+            },
+
             pressure: {},
             temp: {},
-            speed: { maxS: 96, timeD: 30 },
+            speed: {
+                enabled: true,
+                uses: { speed: "speed", sats: 'sats' },
+                rules: { speed: { greaterThan: 96 }, sats: { sats: 7 }, time: { time: 60 } }
+            },
+
             geo: {},
-            engine: { pwr: 12.7 },
-            ignition: { engine: 1 }
+            moto: {
+                enabled: true,
+                uses: { pwr: "pwr" },
+                rules: { pwr: { greaterThan: 27 }, time: { time: 300 } }
+            }
         },
         sensors: { base_sensors: BASE_SENSORS, custom_sensors: [] },
         ui: {
-            sensors: ['speed', 'ignition', 'engine', 'pwr', 'oil', 'rpm', 'mileage', 'engine_hours', 'engine_oil_temp', 'oiltemp']
+            panel: {
+                slots: ['speed', 'ignition', 'pwr', 'oil', 'engine', 'mileage', 'engine_hours',
+                    'engine_coolant_temp', 'engine_rpm', 'oiltemp']
+            }
         }
     },
     [VEHICLE_TYPE_IDS.EKSKAVATOR]: {
         type: VEHICLE_TYPE_NAMES[VEHICLE_TYPE_IDS.EKSKAVATOR],
+        property: PROPERTY,
         events: {
-            refill: { minV: 20, time: 600 },
-            drain: { minV: 20, time: 600 },
-            trips: { minD: 0, speed: 10, sats: 7, engine: 1, max_speed: 96, time_alarm: 45 },
-            parkings: { minD: 300, engine: 0 },
-            idle: { minD: 1200, engine: 1, speed: 10 },
-            stops: { engine: 1, speed: 10 },
+            refill: {
+                enabled: true,
+                uses: { pwr: "oil" },
+                rules: {
+                    oil: { minV: 50, minTime: 300 }
+                }
+            },
+            drain: {
+                enabled: true,
+                uses: { pwr: "oil" },
+                rules: {
+                    oil: { minV: 50, minTime: 300 }
+                }
+            },
+            trips: {
+                enabled: true,
+                uses: { pwr: "pwr", speed: "speed", sats: "sats", mileage: 'mileage' },
+
+                rules: {
+                    pwr: { greaterThan: 27 },
+                    speed: { greaterThan: 10 },
+                    sats: { greaterThan: 7 },
+                    mileage: { greaterThan: 500 }
+                }
+            },
+            stops: {
+                enabled: true,
+                uses: { pwr: "pwr", speed: "speed", sats: "sats" },
+
+                rules: {
+                    pwr: { greaterThan: 27 },
+                    speed: { greaterThan: 10 },
+                    sats: { greaterThan: 7 }
+                }
+            },
+            parkings: {
+                enabled: true,
+                uses: { pwr: "pwr" },
+                rules: {
+                    pwr: { greaterThan: 27 },
+                }
+            },
+            idle: {
+                enabled: true,
+                uses: { pwr: "pwr", speed: 'speed' },
+                rules: { pwr: { greaterThan: 27 }, speed: { speed: 10 }, sats: { sats: 7 }, time: { time: 1200 } }
+            },
+
             pressure: {},
             temp: {},
-            speed: { maxS: 96, timeD: 30 },
+            speed: {
+                enabled: true,
+                uses: { speed: "speed", sats: 'sats' },
+                rules: { speed: { greaterThan: 96 }, sats: { sats: 7 }, time: { time: 60 } }
+            },
+
             geo: {},
-            engine: { pwr: 12.7 },
-            ignition: { engine: 1 }
+            moto: {
+                enabled: true,
+                uses: { pwr: "pwr" },
+                rules: { pwr: { greaterThan: 27 }, time: { time: 300 } }
+            }
         },
         sensors: { base_sensors: BASE_SENSORS, custom_sensors: [] },
         ui: {
-            sensors: ['speed', 'ignition', 'engine', 'pwr', 'oil', 'rpm', 'mileage', 'engine_hours', 'engine_oil_temp', 'oiltemp']
+            panel: {
+                slots: ['speed', 'ignition', 'pwr', 'oil', 'engine', 'mileage', 'engine_hours',
+                    'engine_coolant_temp', 'engine_rpm', 'oiltemp']
+            }
         }
     },
     [VEHICLE_TYPE_IDS.BULDOZER]: {
         type: VEHICLE_TYPE_NAMES[VEHICLE_TYPE_IDS.BULDOZER],
+        property: PROPERTY,
         events: {
-            refill: { minV: 20, time: 600 },
-            drain: { minV: 20, time: 600 },
-            trips: { minD: 0, speed: 10, sats: 7, engine: 1, max_speed: 96, time_alarm: 45 },
-            parkings: { minD: 300, engine: 0 },
-            idle: { minD: 1200, engine: 1, speed: 10 },
-            stops: { engine: 1, speed: 10 },
+            refill: {
+                enabled: true,
+                uses: { pwr: "oil" },
+                rules: {
+                    oil: { minV: 50, minTime: 300 }
+                }
+            },
+            drain: {
+                enabled: true,
+                uses: { pwr: "oil" },
+                rules: {
+                    oil: { minV: 50, minTime: 300 }
+                }
+            },
+            trips: {
+                enabled: true,
+                uses: { pwr: "pwr", speed: "speed", sats: "sats", mileage: 'mileage' },
+
+                rules: {
+                    pwr: { greaterThan: 27 },
+                    speed: { greaterThan: 10 },
+                    sats: { greaterThan: 7 },
+                    mileage: { greaterThan: 500 }
+                }
+            },
+            stops: {
+                enabled: true,
+                uses: { pwr: "pwr", speed: "speed", sats: "sats" },
+
+                rules: {
+                    pwr: { greaterThan: 27 },
+                    speed: { greaterThan: 10 },
+                    sats: { greaterThan: 7 }
+                }
+            },
+            parkings: {
+                enabled: true,
+                uses: { pwr: "pwr" },
+                rules: {
+                    pwr: { greaterThan: 27 },
+                }
+            },
+            idle: {
+                enabled: true,
+                uses: { pwr: "pwr", speed: 'speed' },
+                rules: { pwr: { greaterThan: 27 }, speed: { speed: 10 }, sats: { sats: 7 }, time: { time: 1200 } }
+            },
+
             pressure: {},
             temp: {},
-            speed: { maxS: 96, timeD: 30 },
+            speed: {
+                enabled: true,
+                uses: { speed: "speed", sats: 'sats' },
+                rules: { speed: { greaterThan: 96 }, sats: { sats: 7 }, time: { time: 60 } }
+            },
+
             geo: {},
-            engine: { pwr: 12.7 },
-            ignition: { engine: 1 }
+            moto: {
+                enabled: true,
+                uses: { pwr: "pwr" },
+                rules: { pwr: { greaterThan: 27 }, time: { time: 300 } }
+            }
         },
         sensors: { base_sensors: BASE_SENSORS, custom_sensors: [] },
         ui: {
-            sensors: ['speed', 'ignition', 'engine', 'pwr', 'oil', 'rpm', 'mileage', 'engine_hours', 'engine_oil_temp', 'oiltemp']
+            panel: {
+                slots: ['speed', 'ignition', 'pwr', 'oil', 'engine', 'mileage', 'engine_hours',
+                    'engine_coolant_temp', 'engine_rpm', 'oiltemp']
+            }
         }
     },
     [VEHICLE_TYPE_IDS.MIKSER]: {
         type: VEHICLE_TYPE_NAMES[VEHICLE_TYPE_IDS.MIKSER],
+        property: PROPERTY,
         events: {
-            refill: { minV: 20, time: 600 },
-            drain: { minV: 20, time: 600 },
-            trips: { minD: 0, speed: 10, sats: 7, engine: 1, max_speed: 96, time_alarm: 45 },
-            parkings: { minD: 300, engine: 0 },
-            idle: { minD: 1200, engine: 1, speed: 10 },
-            stops: { engine: 1, speed: 10 },
+            refill: {
+                enabled: true,
+                uses: { pwr: "oil" },
+                rules: {
+                    oil: { minV: 50, minTime: 300 }
+                }
+            },
+            drain: {
+                enabled: true,
+                uses: { pwr: "oil" },
+                rules: {
+                    oil: { minV: 50, minTime: 300 }
+                }
+            },
+            trips: {
+                enabled: true,
+                uses: { pwr: "pwr", speed: "speed", sats: "sats", mileage: 'mileage' },
+
+                rules: {
+                    pwr: { greaterThan: 27 },
+                    speed: { greaterThan: 10 },
+                    sats: { greaterThan: 7 },
+                    mileage: { greaterThan: 500 }
+                }
+            },
+            stops: {
+                enabled: true,
+                uses: { pwr: "pwr", speed: "speed", sats: "sats" },
+
+                rules: {
+                    pwr: { greaterThan: 27 },
+                    speed: { greaterThan: 10 },
+                    sats: { greaterThan: 7 }
+                }
+            },
+            parkings: {
+                enabled: true,
+                uses: { pwr: "pwr" },
+                rules: {
+                    pwr: { greaterThan: 27 },
+                }
+            },
+            idle: {
+                enabled: true,
+                uses: { pwr: "pwr", speed: 'speed' },
+                rules: { pwr: { greaterThan: 27 }, speed: { speed: 10 }, sats: { sats: 7 }, time: { time: 1200 } }
+            },
+
             pressure: {},
             temp: {},
-            speed: { maxS: 96, timeD: 30 },
+            speed: {
+                enabled: true,
+                uses: { speed: "speed", sats: 'sats' },
+                rules: { speed: { greaterThan: 96 }, sats: { sats: 7 }, time: { time: 60 } }
+            },
+
             geo: {},
-            engine: { pwr: 12.7 },
-            ignition: { engine: 1 }
+            moto: {
+                enabled: true,
+                uses: { pwr: "pwr" },
+                rules: { pwr: { greaterThan: 27 }, time: { time: 300 } }
+            }
         },
         sensors: { base_sensors: BASE_SENSORS, custom_sensors: [] },
         ui: {
-            sensors: ['speed', 'ignition', 'engine', 'pwr', 'oil', 'rpm', 'mileage', 'engine_hours', 'engine_oil_temp', 'oiltemp']
+            panel: {
+                slots: ['speed', 'ignition', 'pwr', 'oil', 'engine', 'mileage', 'engine_hours',
+                    'engine_coolant_temp', 'engine_rpm', 'oiltemp']
+            }
         }
     },
     [VEHICLE_TYPE_IDS.DRUGOE]: {
         type: VEHICLE_TYPE_NAMES[VEHICLE_TYPE_IDS.DRUGOE],
+        property: PROPERTY,
         events: {
-            refill: { minV: 20, time: 600 },
-            drain: { minV: 20, time: 600 },
-            trips: { minD: 0, speed: 10, sats: 7, engine: 1, max_speed: 96, time_alarm: 45 },
-            parkings: { minD: 300, engine: 0 },
-            idle: { minD: 1200, engine: 1, speed: 10 },
-            stops: { engine: 1, speed: 10 },
+            refill: {
+                enabled: true,
+                uses: { pwr: "oil" },
+                rules: {
+                    oil: { minV: 50, minTime: 300 }
+                }
+            },
+            drain: {
+                enabled: true,
+                uses: { pwr: "oil" },
+                rules: {
+                    oil: { minV: 50, minTime: 300 }
+                }
+            },
+            trips: {
+                enabled: true,
+                uses: { pwr: "pwr", speed: "speed", sats: "sats", mileage: 'mileage' },
+
+                rules: {
+                    pwr: { greaterThan: 27 },
+                    speed: { greaterThan: 10 },
+                    sats: { greaterThan: 7 },
+                    mileage: { greaterThan: 500 }
+                }
+            },
+            stops: {
+                enabled: true,
+                uses: { pwr: "pwr", speed: "speed", sats: "sats" },
+
+                rules: {
+                    pwr: { greaterThan: 27 },
+                    speed: { greaterThan: 10 },
+                    sats: { greaterThan: 7 }
+                }
+            },
+            parkings: {
+                enabled: true,
+                uses: { pwr: "pwr" },
+                rules: {
+                    pwr: { greaterThan: 27 },
+                }
+            },
+            idle: {
+                enabled: true,
+                uses: { pwr: "pwr", speed: 'speed' },
+                rules: { pwr: { greaterThan: 27 }, speed: { speed: 10 }, sats: { sats: 7 }, time: { time: 1200 } }
+            },
+
             pressure: {},
             temp: {},
-            speed: { maxS: 96, timeD: 30 },
+            speed: {
+                enabled: true,
+                uses: { speed: "speed", sats: 'sats' },
+                rules: { speed: { greaterThan: 96 }, sats: { sats: 7 }, time: { time: 60 } }
+            },
+
             geo: {},
-            engine: { pwr: 12.7 },
-            ignition: { engine: 1 }
+            moto: {
+                enabled: true,
+                uses: { pwr: "pwr" },
+                rules: { pwr: { greaterThan: 27 }, time: { time: 300 } }
+            }
         },
         sensors: { base_sensors: BASE_SENSORS, custom_sensors: [] },
         ui: {
-            sensors: ['speed', 'ignition', 'engine', 'pwr', 'oil', 'rpm', 'mileage', 'engine_hours', 'engine_oil_temp', 'oiltemp']
+            panel: {
+                slots: ['speed', 'ignition', 'pwr', 'oil', 'engine', 'mileage', 'engine_hours',
+                    'engine_coolant_temp', 'engine_rpm', 'oiltemp']
+            }
         }
     }
 }

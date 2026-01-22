@@ -20,10 +20,10 @@ class WialonClassMethods {
             await this.fetchSession(); // Ждем, пока сессия будет получена
             await this.getObjects();
             //  console.log(this.allObjects)
-            await this.addGroup();
+            //  await this.addGroup();
 
-            this.controllStartClass();
-            setInterval(() => this.controllStartClass(), 300000);
+            //  this.controllStartClass();
+            //   setInterval(() => this.controllStartClass(), 300000);
         } catch (error) {
             console.error('Ошибка при инициализации WialonClassMethods:', error);
             throw error;
@@ -31,13 +31,14 @@ class WialonClassMethods {
     }
 
     async fetchSession() {
-        while (!this.session || !this.session.eid) {
+        this.token = await HelpersDefault.getAxentaToken()
+        while (!this.token) {
             try {
-                this.session = await HelpersDefault.getSessionWialon();
+                this.token = await HelpersDefault.getAxentaToken()
             } catch (error) {
                 console.error("Ошибка при получении сессии:", error);
             }
-            if (!this.session || !this.session.eid) {
+            if (!this.token) {
                 console.log("Сессия не получена, повторная попытка через 60 секунд...");
                 await new Promise(resolve => setTimeout(resolve, 60000)); // Ждем 60 секунд перед повтором
             }
@@ -45,20 +46,21 @@ class WialonClassMethods {
     }
 
     async controllStartClass() {
-        if (!this.session || !this.session.eid) await this.fetchSession();
+        if (!this.token) await this.fetchSession();
         if (this.instance) {
             this.instance.inits()
         }
         else {
-            this.instance = new WialonOrigin(this.session);
+            this.instance = new WialonOrigin(this.token);
         }
     }
 
     async getObjects() {
+        // console.log(this.token)
         const [propertyObjects, propertyGroups] = await Promise.all([
             //   wialonService.getDataFromWialon(this.session),
-            wialonService.getPropertyObjects(this.session),
-            wialonService.getPropertyGroups(this.session)
+            wialonService.getPropertyObjects(this.token),
+            //  wialonService.getPropertyGroups(this.token)
         ]);
         // console.log(propertyGroups[0])
 

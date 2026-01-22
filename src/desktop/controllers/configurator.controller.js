@@ -13,7 +13,13 @@ exports.setCfg = async (req, res) => {
 }
 
 
-
+exports.getpreset = async (req, res) => {
+    const typeiD = req.body.value
+    console.log('тута')
+    //  console.log(payload, id_object)
+    //  await saveConfig(id_object, payload) //добавление, обновление датчиков с колес объекта в БД
+    res.json({ message: 'успех' })
+}
 
 
 exports.updateModel = async (req, res) => {

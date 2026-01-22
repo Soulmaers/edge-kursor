@@ -1,5 +1,10 @@
 
 
+/*
+запросы к core по конфигам
+
+*/
+
 const { core } = require("./http");
 
 async function getConfig(id_object) {
